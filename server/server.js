@@ -1,18 +1,27 @@
+import dotenv from "dotenv"
 import express, { json } from 'express'
-const PORT = 3000
-const app = express()
+import helmet from 'helmet'
+import swaggerUi from 'swagger-ui-express'
+import swaggerFile from './swagger-output.json' with { type: 'json' }
 
-app.use(json)
+
+const app = express()
+dotenv.config()
+
+app.use(json(), helmet())
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerFile));
 
 async function main(){
 
-    app.get('/get', (req,res) =>{
+    app.get('/', (req,res) =>{
         res.status(200).json({
             message: "hello"
         })
     })
-    app.listen(PORT, ()=>{
-        console.log(`server start on ${PORT} port`)
+    app.listen(process.env.PORT || 3000, ()=>{
+        console.log(`сервер запущен и готов к работе`)
+        console.log(`server http://localhost:${process.env.PORT || 3000}`)
+        console.log(`swagger http://localhost:${process.env.PORT || 3000}/api-docs`)
     })
 }
 
