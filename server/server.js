@@ -62,12 +62,42 @@ async function main(){
         }
     })
 
+    app.post('/login/user', async (req,res) =>{
+        const {email, password} =  req.body;
+        const data = {email, password};
+        try{
+            const result = await pool.query(
+                'SELECT * FROM users WHERE email = $1',
+                [data.email]
+            );
+            if (result.rowCount === 0){
+                return res.status(400).json({message: "пользователь с такими данными не существует"})
+            }
+            const hash = await bcrypt.hash(password, SALT);
+
+
+            const resultServer = await pool.query(
+                `SELECT * FROM users WHERE email = $1 and hash_password = $2 RETURNING id`,
+                [email, hash]
+            );
+            const user = resultServer.rows[0];
+
+            //TODO ДОбавить jwt tocken
+
+            res.status(200).json({
+                id: user.id,
+                message: "user login"
+            });
+        } catch(e){
+            console.error('Ошибка регистрации:', e);
+            return res.status(500).json({message: "server error"})
+        }
+    })
+
     app.listen(process.env.SERVER_PORT || 3000, ()=>{
         console.log(`сервер запущен и готов к работе`)
         console.log(`server http://localhost:${process.env.SERVER_PORT || 3000}`)
         console.log(`swagger http://localhost:${process.env.SERVER_PORT || 3000}/api-docs`)
-
-        console.log(__dirname)
     })
 }
 
