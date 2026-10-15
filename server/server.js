@@ -1,10 +1,13 @@
+import bcrypt from 'bcryptjs'
 import dotenv from "dotenv"
 import express, { json } from 'express'
 import helmet from 'helmet'
 import path, { dirname } from 'path'
 import swaggerUi from 'swagger-ui-express'
 import { fileURLToPath } from 'url'
+import pool from './db.js'
 import swaggerFile from './swagger-output.json' with { type: 'json' }
+const SALT = 10
 
 
 const __filename = fileURLToPath(import.meta.url)
@@ -28,18 +31,36 @@ async function main(){
     app.get('/register', async(req, res) =>{
         res.sendFile(path.join(ROOT, 'register.html'));
     })
+    app.post('/register/user', async (req,res) =>{
+        const {email, password, firstName, surName, tel} =  req.body;
+        const data = {email, password, firstName, surName, tel};
+        try{
+            const result = await pool.query(
+                'SELECT * FROM users WHERE email = $1',
+                [data.email]
+            );
+            if (result.rowCount > 0){
+                return res.status(400).json({message: "пользователь с такими данными уже существует"})
+            }
+            const hash = await bcrypt.hash(password, SALT);
 
-    // app.get('/users', async (req, res) => {
-    //     try {
-    //         const result = await pool.query( 'SELECT * FROM users ORDER BY id');
-    //         res.json(result.rows);
-    //     } catch (error) {
-    //         console.error(error);
-    //         res.status(500).json({ error: 'Ошибка базы данных' });
-    //     }
-    // });
-
-
+            const resultServer = await pool.query(
+                 `INSERT INTO users (email, tel, first_name, sur_name, hash_password,  role_id)
+                    VALUES ($1, $2, $3, $4, $5, $6)
+                    RETURNING id, email`,
+                    [email, tel, firstName, surName, hash, 1]
+            );
+            const user = resultServer.rows[0];
+            res.status(200).json({
+                id: user.id,
+                email: user.email,
+                message: "user register"
+            });
+        } catch(e){
+            console.error('Ошибка регистрации:', e);
+            return res.status(500).json({message: "server error"})
+        }
+    })
 
     app.listen(process.env.SERVER_PORT || 3000, ()=>{
         console.log(`сервер запущен и готов к работе`)
