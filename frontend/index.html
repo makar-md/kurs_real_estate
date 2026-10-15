@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeyraMind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/index.css">
+</head>
+<body>
+
+    <header class="header-section">
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container">
+                <a class="navbar-brand logo-text" href="#">VeyraMind</a>
+                
+                <!-- Капсульное меню для десктопа -->
+                <div class="d-none d-lg-flex align-items-center">
+                    <div class="capsule-nav">
+                        <a class="capsule-link" href="#">Главная</a>
+                        <a class="capsule-link" href="#">Каталог</a>
+                        <a class="capsule-link" href="#">О компании</a>
+                        <a class="capsule-link" href="#">Контакты</a>
+                        <a class="capsule-link" href="#">Профиль</a>
+                        <!-- <a class="capsule-link" href="#">Админка</a> -->
+                        <a class="capsule-link capsule-login" href="#">Войти</a>
+                    </div>
+                </div>
+
+                <!-- Компактное меню для планшетов и мобильных -->
+                <div class="d-lg-none">
+                    <div class="dropdown">
+                        <button class="btn capsule-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Меню
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Главная</a></li>
+                            <li><a class="dropdown-item" href="#">Каталог</a></li>
+                            <li><a class="dropdown-item" href="#">О компании</a></li>
+                            <li><a class="dropdown-item" href="#">Контакты</a></li>
+                            <li><a class="dropdown-item" href="#">Профиль</a></li>
+                            <li><a class="dropdown-item" href="#">Админка</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item fw-bold" href="#">Войти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container hero-banner mt-4">
+            <div class="row align-items-center">
+                <div class="col-lg-6 hero-content">
+                    <h1 class="display-4 fw-bold mb-4">Ваш Дом и Экономия</h1>
+                    <p class="hero-subtext mb-4">
+                        Единая платформа, которая упрощает процесс покупки жилья — от поиска до закрытия сделки — и возвращает вам деньги за каждую использованную услугу VeyraMind.
+                    </p>
+                </div>
+                <div class="col-lg-6 hero-image-container">
+                    <img src="./assets/heng-chiu-S4sRo1ry67Q-unsplash.jpg" alt="Современный дом" class="img-fluid hero-main-img">
+                    <div class="floating-card card-1">
+                        <img src="./assets/mick-waanders-0EkONZcdBEo-unsplash.jpg" alt="Дом">
+                        <div class="card-price">$1,299,900</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="about-section py-5">
+        <div class="container">
+            <h2 class="about-title mb-5">
+                VeyraMind объединяет недвижимость и услуги на одной платформе.
+            </h2>
+            <div class="row align-items-center mt-5">
+                <div class="col-lg-8">
+                    <div class="images-wrapper d-flex gap-3">
+                        <div class="img-circle-wrapper">
+                            <img src="./assets/photo-1600210492486-724fe5c67fb0.avif" alt="Интерьер" class="img-fluid">
+                        </div>
+                        <div class="img-circle-wrapper">
+                            <img src="./assets/fries_nannnn-89ilvyoCA-U-unsplash.jpg" alt="Экстерьер" class="img-fluid">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <p class="about-text">
+                        Попрощайтесь с множеством посредников и скрытыми комиссиями. Закрывайте сделки с уверенностью и максимизируйте свои инвестиции.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="save-more-section py-5">
+        <div class="container text-center mb-5">
+            <h2 class="display-5 fw-bold">Экономьте больше</h2>
+            <p class="text-muted">Получайте тысячи обратно, выбирая VeyraMind</p>
+        </div>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="save-card-image">
+                        <img src="./assets/photo-1600585154340-be6161a56a0c.avif" alt="Дом ночью" class="img-fluid w-100 h-100 object-fit-cover rounded-4">
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="save-card-text h-100 d-flex flex-column justify-content-between p-5 rounded-4">
+                        <div>
+                            <h3 class="fw-bold mb-4">Начните с VeyraMind Realty — верните 25%</h3>
+                        </div>
+                        <div class="d-flex align-items-end justify-content-between">
+                            <div class="step-indicators">
+                            </div>
+                            <p class="mb-0 text-muted w-75 text-end">
+                                Воспользуйтесь нашими услугами по недвижимости для покупки дома и получите 25% от комиссии агента при закрытии сделки.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer-section py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">VeyraMind</h5>
+                    <p class="text-muted">Ваш Дом и Экономия. Единая платформа.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h6 class="fw-bold mb-3">Контакты</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li>Email: info@veyramind.com</li>
+                        <li>Телефон: +1 (800) 123-4567</li>
+                        <li>Адрес: 123 Real Estate Blvd, CA</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h6 class="fw-bold mb-3">Ссылки</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-muted text-decoration-none">Политика конфиденциальности</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Личный кабинет</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">О нас</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center text-muted mt-4 border-top pt-4">
+                &copy; 2026 VeyraMind. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- <script src="./js/index.js"></script> -->
+</body>
+</html>
