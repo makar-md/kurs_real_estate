@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#f5f6f7">
+    <title>Регистрация — VeyraMind</title>
+    <meta name="description" content="Создайте аккаунт VeyraMind и начните экономить на покупке жилья.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/register.css">
+</head>
+<body>
+
+    <main class="register-wrapper">
+        <section class="register-card" aria-labelledby="registerTitle">
+
+            <a href="/" class="brand" aria-label="VeyraMind — главная">
+                <span class="brand-name">VeyraMind</span>
+            </a>
+
+            <div class="register-heading">
+                <!-- <span class="eyebrow">СОЗДАНИЕ АККАУНТА</span> -->
+                <h1 id="registerTitle">СОЗДАНИЕ АККАУНТА</h1>
+            </div>
+
+            <form class="register-form" id="registerForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="firstName" class="form-label">Имя</label>
+                        <input type="text" class="form-input" id="firstName" name="firstName" placeholder="Иван" maxlength="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName" class="form-label">Фамилия</label>
+                        <input type="text" class="form-input" id="lastName" name="lastName" placeholder="Иванов" maxlength="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">Электронная почта</label>
+                        <input type="email" class="form-input" id="email" name="email" placeholder="you@example.com" maxlength="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="form-label">
+                            Телефон
+                        </label>
+                        <input type="tel" class="form-input" id="phone" name="phone" placeholder="+7 (999) 123-45-67" maxlength="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Пароль</label>
+                        <input type="password" class="form-input" id="password" name="password" placeholder="*********" minlength="8" required>
+                        <p class="field-hint" id="passwordHint">
+                            Не менее 8 символов
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">
+                            Повторите пароль
+                        </label>
+                        <input type="password" class="form-input" id="confirmPassword" name="confirmPassword" placeholder="*********" minlength="8" required>
+                    </div>
+
+                </div>
+
+                <label class="checkbox-wrap terms-wrap" for="terms">
+                    <input type="checkbox" name="terms" id="terms" required>
+                    <span>
+                        Я принимаю
+                        <a href="/privacy" class="link-accent">
+                            политику конфиденциальности
+                        </a>
+                        и условия использования.
+                    </span>
+                </label>
+
+                <button type="submit" class="btn-register" id="submitBtn">
+                    <span>Создать аккаунт</span>
+                </button>
+
+                <p
+                    class="form-error"
+                    id="formError"
+                    role="alert"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+
+            <div class="login-footer">
+                <span>Уже зарегистрированы?</span>
+                <a href="/login" class="link-accent">Войти в аккаунт</a>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/register.js"></script>
+</body>
+</html>
