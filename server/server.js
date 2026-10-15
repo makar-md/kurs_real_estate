@@ -1,13 +1,17 @@
 import bcrypt from 'bcryptjs'
+import cookieParser from 'cookie-parser'
+import cors from "cors"
 import dotenv from "dotenv"
 import express, { json } from 'express'
 import helmet from 'helmet'
+import jwt from "jsonwebtoken"
 import path, { dirname } from 'path'
 import swaggerUi from 'swagger-ui-express'
 import { fileURLToPath } from 'url'
 import pool from './db.js'
+import auth from "./midlwear/auth.js"
 import swaggerFile from './swagger-output.json' with { type: 'json' }
-const SALT = 10
+const SALT = 10         // шифроование
 
 
 const __filename = fileURLToPath(import.meta.url)
@@ -17,9 +21,14 @@ const ROOT = path.join(__dirname, '..', 'frontend', 'pages')
 const app = express()
 dotenv.config()
 
-app.use(json(), helmet())
+app.use(json(), helmet(), cookieParser())
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerFile));
 app.use(express.static(path.join(__dirname, '..', 'frontend')))
+app.use(cors({
+        origin: 'http://localhost:3000',
+        credentials: true
+    })
+)
 
 async function main(){
     app.get('/', (req, res) => {
@@ -62,37 +71,61 @@ async function main(){
         }
     })
 
+
     app.post('/login/user', async (req,res) =>{
         const {email, password} =  req.body;
         const data = {email, password};
         try{
-            const result = await pool.query(
+            const dbData = await pool.query(
                 'SELECT * FROM users WHERE email = $1',
                 [data.email]
             );
-            if (result.rowCount === 0){
+            if (dbData.rowCount === 0){
                 return res.status(400).json({message: "пользователь с такими данными не существует"})
             }
-            const hash = await bcrypt.hash(password, SALT);
+            const user = dbData.rows[0];
+            const match = await bcrypt.compare(password, user.hash_password);
 
+            if (!match) {
+                return res.status(400).json({ message: "Неверный логин или пароль" });
+            }
+            const token = jwt.sign(
+                {
+                    userId: user.id,
+                    email: user.email
+                },
+                process.env.JWT_SECRET,
+                { expiresIn: "1h" }
+            )
+            res.cookie("token", token, {
+                httpOnly: true,
+                secure: false,
+                sameSite: "lax",
+                maxAge: 60 * 60 * 1000
+            })
 
-            const resultServer = await pool.query(
-                `SELECT * FROM users WHERE email = $1 and hash_password = $2 RETURNING id`,
-                [email, hash]
-            );
-            const user = resultServer.rows[0];
-
-            //TODO ДОбавить jwt tocken
-
-            res.status(200).json({
-                id: user.id,
-                message: "user login"
-            });
+            res.json({ message: "loggined" });
         } catch(e){
-            console.error('Ошибка регистрации:', e);
+            console.error('Ошибка входа:', e);
             return res.status(500).json({message: "server error"})
         }
     })
+    app.post("/logout", (req, res) => {
+        res.clearCookie("token", {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: false
+        });
+
+        res.json({ message: "Logged out" });
+    });
+
+    app.get("/profile", auth, async (req, res) => {
+        res.json({
+            message: "Ты авторизован",
+            user: req.user
+        });
+    });
 
     app.listen(process.env.SERVER_PORT || 3000, ()=>{
         console.log(`сервер запущен и готов к работе`)

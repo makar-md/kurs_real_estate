@@ -15,7 +15,7 @@ async function fetchServer(data){
     const result = await res.json();
 
     if (!res.ok) {
-        throw new Error(result.error);
+        throw new Error(result.message || result.error);
     }
     return result;
 }
@@ -30,7 +30,6 @@ document.getElementById("submitBtn").addEventListener("click", async(event) => {
         errorsBlock.textContent = 'Неверный формат почты';
         return
     }
-    data.tel = data.tel.replace(/[^\d+]/g, "");
 
     console.log(data)
 
