@@ -6,7 +6,7 @@ const doc = {
     title: 'real estate agency',
     description: 'Description'
   },
-  host: `localhost:${process.env.PORT || 3000}`
+  host: `localhost:${process.env.SERVER_PORT || 3000}`
 };
 const outputFile = './swagger-output.json';
 const endpointsFiles = ['./server.js'];

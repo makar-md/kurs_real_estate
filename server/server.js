@@ -18,10 +18,10 @@ async function main(){
             message: "hello"
         })
     })
-    app.listen(process.env.PORT || 3000, ()=>{
+    app.listen(process.env.SERVER_PORT || 3000, ()=>{
         console.log(`сервер запущен и готов к работе`)
-        console.log(`server http://localhost:${process.env.PORT || 3000}`)
-        console.log(`swagger http://localhost:${process.env.PORT || 3000}/api-docs`)
+        console.log(`server http://localhost:${process.env.SERVER_PORT || 3000}`)
+        console.log(`swagger http://localhost:${process.env.SERVER_PORT || 3000}/api-docs`)
     })
 }
 
