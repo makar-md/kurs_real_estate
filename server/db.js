@@ -21,4 +21,4 @@ pool.query('SELECT NOW()')
     console.error('Ошибка подключения:', error.message);
   });
 
-module.exports = pool;
+export default pool;
