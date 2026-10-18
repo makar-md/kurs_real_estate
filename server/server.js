@@ -44,6 +44,10 @@ async function main(){
     app.get('/register', async(req, res) =>{
         res.sendFile(path.join(ROOT, 'register.html'));
     })
+    app.get('/privacy', async(req, res) =>{
+        res.sendFile(path.join(ROOT, 'privacy.html'));
+    })
+
     app.post('/register/user', async (req,res) =>{
         const {email, password, firstName, surName, tel} =  req.body;
         const data = {email, password, firstName, surName, tel};
