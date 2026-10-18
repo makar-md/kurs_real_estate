@@ -30,6 +30,10 @@ app.use(cors({
     })
 )
 
+function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 async function main(){
     app.get('/', (req, res) => {
         res.sendFile(path.join(ROOT, 'index.html'));
@@ -43,6 +47,9 @@ async function main(){
     app.post('/register/user', async (req,res) =>{
         const {email, password, firstName, surName, tel} =  req.body;
         const data = {email, password, firstName, surName, tel};
+        if(validateEmail(data.email)){
+            return res.status(400).json({message: "неверный формат почты"})
+        }
         try{
             const result = await pool.query(
                 'SELECT * FROM users WHERE email = $1',
@@ -126,6 +133,10 @@ async function main(){
             user: req.user
         });
     });
+    app.use((req, res) => {
+        res.status(404).sendFile(path.join(ROOT, '404.html'));
+    });
+
 
     app.listen(process.env.SERVER_PORT || 3000, ()=>{
         console.log(`сервер запущен и готов к работе`)
