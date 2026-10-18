@@ -7,10 +7,12 @@ import jwt from "jsonwebtoken"
 import path, { dirname } from 'path'
 import swaggerUi from 'swagger-ui-express'
 import { fileURLToPath } from 'url'
-import pool from './db.js'
+import * as avatarController from "./avatar.controller.js"
 import auth from "./midlwear/auth.js"
 import isAdmin from "./midlwear/isAdmin.js"
+import upload from "./midlwear/uploadFiles.js"
 import swaggerFile from './swagger-output.json' with { type: 'json' }
+import pool from './utils/db.js'
 const SALT = 10         // шифроование
 
 
@@ -29,12 +31,15 @@ app.use(cors({
         credentials: true
     })
 )
+app.use("/uploadFiles", express.static("uploadFiles",));
 
 function validateEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 async function main(){
+
+    //========== Маршрутизация ==========//
     app.get('/', (req, res) => {
         res.sendFile(path.join(ROOT, 'index.html'));
     });
@@ -53,11 +58,14 @@ async function main(){
     app.get('/about', async(req, res) =>{
         res.sendFile(path.join(ROOT, 'about.html'));
     })
+    app.get('/profile', auth, async(req, res) =>{
+        res.sendFile(path.join(ROOT, 'profile.html'));
+    })
     app.get('/admin', auth, isAdmin, (req, res) => {
         res.status(404).sendFile(path.join(ROOT, 'admin_panel.html'));
     });
 
-
+    //========== Регистрация ==========//
     app.post('/register/user', async (req,res) =>{
         const {email, password, firstName, surName, tel} =  req.body;
         const data = {email, password, firstName, surName, tel};
@@ -98,6 +106,7 @@ async function main(){
     })
 
 
+    //========== Вход и выход ==========//
     app.post('/login/user', async (req,res) =>{
         const {email, password} =  req.body;
         const data = {email, password};
@@ -128,7 +137,7 @@ async function main(){
                 httpOnly: true,
                 secure: false,
                 sameSite: "lax",
-                maxAge: 60 * 60 * 1000
+                maxAge: 100 * 60 * 60 * 1000
             })
 
             res.json({ message: "loggined" });
@@ -137,20 +146,6 @@ async function main(){
             return res.status(500).json({message: "server error"})
         }
     })
-    // auth обязательно без скобок
-    app.get('/isLogined',auth, (req,res) =>{
-        res.status(200).json({
-            message: "ok",
-            user: req.user
-        });
-    })
-    app.get('/isAdmmin',auth, isAdmin, (req,res) =>{
-        res.status(200).json({
-            message: "ok",
-            user: req.user
-        });
-    })
-
     app.post('/logout', (req, res) => {
         res.clearCookie("token", {
             httpOnly: true,
@@ -161,12 +156,44 @@ async function main(){
         res.json({ message: "Logged out" });
     });
 
+
+    //========== Проверки на роль и авторизацию frontend ==========//
+    // auth обязательно без скобок
+    app.get('/isLogined',auth, (req,res) =>{
+        res.status(200).json({
+            message: "ok",
+            user: req.user
+        });
+    })
+    app.get('/isAdmin',auth, isAdmin, (req,res) =>{
+        res.status(200).json({
+            message: "ok",
+            user: req.user
+        });
+    })
+
+    app.get('/user/getData', auth, async (req, res) =>{
+        try{
+            const dbData = await pool.query(
+                'SELECT email, tel, first_name, sur_name, avatar_file FROM users WHERE id = $1',
+                [req.user.userId]
+            )
+            const userData = dbData.rows[0];
+            res.status(200).json(userData);
+        } catch(e){
+            return res.status(500).json({message: e.message})
+        }
+    })
+
+    // app.get('/user/getAvatar', auth, avatarController.GetAvatar);
+    app.post('/user/uploadAvatar', auth, upload.single("avatar"), avatarController.UploadAvatar);
+    app.delete('/user/deleteAvatar', auth, avatarController.DeleteAvatar);
+
+    //========== 404 ==========//
+    //после ннего ничегоне писать
     app.use((req, res) => {
         res.status(404).sendFile(path.join(ROOT, '404.html'));
     });
-
-    
-
 
     app.listen(process.env.SERVER_PORT || 3000, ()=>{
         console.log(`сервер запущен и готов к работе`)

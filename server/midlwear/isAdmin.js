@@ -1,6 +1,6 @@
 //========== Промежуточнный слой проверки на админа ==========//
 import jwt from "jsonwebtoken"
-import pool from '../db.js'
+import pool from '../utils/db.js'
 
 /**
  * функция для проверк роли пользователя по его id

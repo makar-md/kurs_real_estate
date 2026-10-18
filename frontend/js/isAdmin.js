@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll("#admin-link, #admin-link-mobile").forEach(link => link.remove());
 
     try {
-        const response = await fetch("/isAdmmin", {
+        const response = await fetch("/isAdmin", {
             credentials: "include"
         });
 

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет | VeyraMind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="/css/profile.css">
+</head>
+<body>
+    <header class="header-section">
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container">
+                <a class="navbar-brand logo-text" href="#">VeyraMind</a>
+                
+                <!-- Капсульное меню для десктопа -->
+                <div class="d-none d-lg-flex align-items-center">
+                    <div class="capsule-nav">
+                        <a class="capsule-link" href="/">Главная</a>
+                        <a class="capsule-link" href="#">Каталог</a>
+                        <a class="capsule-link" href="/about">О компании</a>
+                        <a class="capsule-link" href="/contacts">Контакты</a>
+                        <a class="capsule-link" href="/profile">Профиль</a>
+                        <a id="login" class="capsule-link capsule-login" href="/login">Войти</a>
+                    </div>
+                </div>
+
+                <!-- Компактное меню для планшетов и мобильных -->
+                <div class="d-lg-none">
+                    <div class="dropdown">
+                        <button class="btn capsule-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Меню
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Главная</a></li>
+                            <li><a class="dropdown-item" href="#">Каталог</a></li>
+                            <li><a class="dropdown-item" href="/about">О компании</a></li>
+                            <li><a class="dropdown-item" href="/contacts">Контакты</a></li>
+                            <li><a class="dropdown-item" href="/profile">Профиль</a></li>
+                            <li><a class="dropdown-item" href="#">Админка</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item fw-bold" href="/login">Войти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="mb-5">
+            <p class="section-label">Личный кабинет</p>
+        </div>
+
+        <section class="profile-card card border-0 shadow-sm mb-5">
+            <div class="card-body p-2 p-md-5">
+                <div class="text-center mb-2">
+                    <input type="file" id="avatar_input" class="d-none" accept="image/png,image/jpeg,image/webp">
+                    <label for="avatar_input" class="avatar-upload mx-auto mb-3" title="Изменить фотографию">
+                        <img id="avatar_preview" src="/assets/default_avatar.webp" alt="Аватар пользователя">
+                        <span class="avatar-overlay">
+                            <span class="fs-3">+</span>
+                            <span class="small">Изменить фото</span>
+                        </span>
+                    </label>
+                </div>
+
+                <form id="profile-form">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="first-name" class="form-label">Имя</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" placeholder="Ваше имя" autocomplete="given-name" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="sur-name" class="form-label">Фамилия</label>
+                            <input type="text" class="form-control" id="sur_name" name="sur-name" placeholder="Ваша фамилия" autocomplete="family-name" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Электронная почта</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" autocomplete="email" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">Номер телефона</label>
+                            <input type="tel" class="form-control" id="tel" name="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel">
+                        </div>
+                    </div>
+
+                    <hr class="my-5">
+
+                    <div class="mb-4">
+                        <h2 class="h4 fw-bold mb-2">Изменение пароля</h2>
+                        <p class="text-secondary small mb-0">Оставьте поля пустыми, если не хотите менять пароль.</p>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <label for="current-password" class="form-label">Текущий пароль</label>
+                            <input type="password" class="form-control" id="current-password" name="current_password" autocomplete="current-password" placeholder="Текущий пароль">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="new-password" class="form-label">Новый пароль</label>
+                            <input type="password" class="form-control" id="new-password" name="new_password" autocomplete="new-password" minlength="8" placeholder="Минимум 8 символов">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="confirm-password" class="form-label">Повторите пароль</label>
+                            <input type="password" class="form-control" id="confirm-password" name="confirm_password" autocomplete="new-password" minlength="8" placeholder="Повторите новый пароль">
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-3 align-items-center mt-5">
+                        <button type="submit" class="btn btn-dark rounded-pill px-4 py-2">Сохранить изменения</button>
+                    </div>
+                    <p id="profile-message" class="small mt-3 mb-0" aria-live="polite"></p>
+                </form>
+            </div>
+        </section>
+
+        <section class="requests-section">
+            <div class="mb-4">
+                <p class="section-label mb-2">История активности</p>
+                <h2 class="h3 fw-bold mb-0">Мои заявки</h2>
+            </div>
+
+            <div class="requests-placeholder card border-0 shadow-sm">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center text-center p-5">
+                    <div class="empty-icon mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8M8 11h8M8 15h4M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="h5 fw-semibold mb-2">Здесь будут ваши заявки</h3>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer-section py-4 mt-5">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                <span class="fw-bold">VeyraMind</span>
+                <span class="text-secondary small">© 2026 VeyraMind. Все права защищены.</span>
+                <a href="/privacy" class="text-secondary text-decoration-none small">Политика конфиденциальности</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/auth.js" defer></script>
+    <script src="/js/profile.js"></script>
+    <script src="/js/isAdmin.js"></script>
+</body>
+</html>
