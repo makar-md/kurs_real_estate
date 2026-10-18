@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О компании | VeyraMind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="/css/about.css">
+</head>
+<body>
+     <header class="header-section">
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container">
+                <a class="navbar-brand logo-text" href="#">VeyraMind</a>
+                
+                <!-- Капсульное меню для десктопа -->
+                <div class="d-none d-lg-flex align-items-center">
+                    <div class="capsule-nav">
+                        <a class="capsule-link" href="/">Главная</a>
+                        <a class="capsule-link" href="#">Каталог</a>
+                        <a class="capsule-link" href="/about">О компании</a>
+                        <a class="capsule-link" href="/contacnts">Контакты</a>
+                        <a class="capsule-link" href="#">Профиль</a>
+                        <!-- <a class="capsule-link" href="#">Админка</a> -->
+                        <a id="login" class="capsule-link capsule-login" href="/login">Войти</a>
+                    </div>
+                </div>
+
+                <!-- Компактное меню для планшетов и мобильных -->
+                <div class="d-lg-none">
+                    <div class="dropdown">
+                        <button class="btn capsule-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Меню
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="">Главная</a></li>
+                            <li><a class="dropdown-item" href="#">Каталог</a></li>
+                            <li><a class="dropdown-item" href="/about">О компании</a></li>
+                            <li><a class="dropdown-item" href="/contacts">Контакты</a></li>
+                            <li><a class="dropdown-item" href="#">Профиль</a></li>
+                            <!-- <li><a class="dropdown-item" href="#">Админка</a></li> -->
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item fw-bold" href="/login">Войти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+
+    <main>
+        <section class="about-hero py-5">
+            <div class="container">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-6">
+                        <span class="section-label">О компании</span>
+                        <h1 class="display-3 fw-bold mt-3 mb-4">Ваш дом.<br>Ваши возможности.<br>Ваша экономия.</h1>
+                        <p class="lead text-muted mb-4">VeyraMind объединяет недвижимость и повседневные услуги на одной платформе, делая путь к собственному дому проще и выгоднее.</p>
+                        <a href="/contacts" class="btn btn-dark rounded-pill px-4 py-3">Связаться с нами</a>
+                    </div>
+                    <div class="col-lg-6">
+                        <img src="/assets/heng-chiu-S4sRo1ry67Q-unsplash.jpg" alt="Современный дом" class="img-fluid about-hero-image">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="about-mission py-5">
+            <div class="container">
+                <div class="row g-4 align-items-start">
+                    <div class="col-lg-5">
+                        <span class="section-label">Наша идея</span>
+                        <h2 class="display-5 fw-bold mt-3">Недвижимость без лишних сложностей</h2>
+                    </div>
+                    <div class="col-lg-7">
+                        <p class="mission-text">Покупка жилья не должна превращаться в бесконечный поиск посредников, сравнение условий и неожиданные расходы. Мы создаём пространство, в котором необходимые услуги собраны в одном месте, а каждый шаг становится понятнее.</p>
+                        <p class="mission-text">VeyraMind помогает клиентам принимать взвешенные решения, пользоваться удобными сервисами и получать больше выгоды от своих расходов.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="benefits-section py-5">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <span class="section-label">Почему VeyraMind</span>
+                    <h2 class="display-5 fw-bold mt-3">Больше возможностей на одной платформе</h2>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="benefit-card h-100">
+                            <span class="benefit-number">01</span>
+                            <h3>Всё в одном месте</h3>
+                            <p>Недвижимость и необходимые услуги объединены в единой экосистеме, чтобы вы тратили меньше времени на организацию процесса.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="benefit-card h-100">
+                            <span class="benefit-number">02</span>
+                            <h3>Реальная экономия</h3>
+                            <p>Возможность возвращать часть расходов за использование наших сервисов помогает получать больше от каждой сделки.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="benefit-card h-100">
+                            <span class="benefit-number">03</span>
+                            <h3>Понятный процесс</h3>
+                            <p>Мы стремимся сделать взаимодействие с услугами проще, условия прозрачнее, а принятие решений увереннее.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="about-cta py-5">
+            <div class="container">
+                <div class="cta-card text-center">
+                    <h2 class="display-5 fw-bold mb-3">Начните с VeyraMind</h2>
+                    <p class="mb-4">Откройте новые возможности для покупки жилья и разумного управления расходами.</p>
+                    <a href="/contacts" class="btn btn-light rounded-pill px-4 py-3">Связаться с нами</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer-section py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">VeyraMind</h5>
+                    <p class="text-muted">Ваш Дом и Экономия. Единая платформа.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h6 class="fw-bold mb-3">Контакты</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li>Email: info@veyramind.com</li>
+                        <li>Телефон: +1 (800) 123-4567</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h6 class="fw-bold mb-3">Ссылки</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/privacy" class="text-muted text-decoration-none">Политика конфиденциальности</a></li>
+                        <li><a href="/contacts" class="text-muted text-decoration-none">Контакты</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center text-muted mt-4 border-top pt-4">
+                &copy; 2026 VeyraMind. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/auth.js" defer></script>
+</body>
+</html>

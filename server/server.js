@@ -49,6 +49,9 @@ async function main(){
     app.get('/contacts', async(req, res) =>{
         res.sendFile(path.join(ROOT, 'contacts.html'));
     })
+    app.get('/about', async(req, res) =>{
+        res.sendFile(path.join(ROOT, 'about.html'));
+    })
 
     app.post('/register/user', async (req,res) =>{
         const {email, password, firstName, surName, tel} =  req.body;
