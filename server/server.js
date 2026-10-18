@@ -9,6 +9,7 @@ import swaggerUi from 'swagger-ui-express'
 import { fileURLToPath } from 'url'
 import pool from './db.js'
 import auth from "./midlwear/auth.js"
+import isAdmin from "./midlwear/isAdmin.js"
 import swaggerFile from './swagger-output.json' with { type: 'json' }
 const SALT = 10         // шифроование
 
@@ -52,6 +53,10 @@ async function main(){
     app.get('/about', async(req, res) =>{
         res.sendFile(path.join(ROOT, 'about.html'));
     })
+    app.get('/admin', auth, isAdmin, (req, res) => {
+        res.status(404).sendFile(path.join(ROOT, 'admin_panel.html'));
+    });
+
 
     app.post('/register/user', async (req,res) =>{
         const {email, password, firstName, surName, tel} =  req.body;
@@ -64,6 +69,11 @@ async function main(){
                 'SELECT * FROM users WHERE email = $1',
                 [data.email]
             );
+            const role = await pool.query(
+                'SELECT id FROM roles WHERE name = $1',
+                ['пользователь']
+            );
+            const roleId = role.rows[0].id;
             if (result.rowCount > 0){
                 return res.status(400).json({message: "пользователь с такими данными уже существует"})
             }
@@ -73,7 +83,7 @@ async function main(){
                  `INSERT INTO users (email, tel, first_name, sur_name, hash_password,  role_id)
                     VALUES ($1, $2, $3, $4, $5, $6)
                     RETURNING id, email`,
-                    [email, tel, firstName, surName, hash, 1]
+                    [email, tel, firstName, surName, hash, roleId]
             );
             const user = resultServer.rows[0];
             res.status(200).json({
@@ -108,7 +118,8 @@ async function main(){
             const token = jwt.sign(
                 {
                     userId: user.id,
-                    email: user.email
+                    email: user.email,
+                    roleId: user.role_id
                 },
                 process.env.JWT_SECRET,
                 { expiresIn: "1h" }
@@ -127,13 +138,20 @@ async function main(){
         }
     })
     // auth обязательно без скобок
-    app.get("/isLogined",auth, (req,res) =>{
+    app.get('/isLogined',auth, (req,res) =>{
         res.status(200).json({
             message: "ok",
             user: req.user
         });
     })
-    app.post("/logout", (req, res) => {
+    app.get('/isAdmmin',auth, isAdmin, (req,res) =>{
+        res.status(200).json({
+            message: "ok",
+            user: req.user
+        });
+    })
+
+    app.post('/logout', (req, res) => {
         res.clearCookie("token", {
             httpOnly: true,
             sameSite: "lax",
@@ -146,6 +164,8 @@ async function main(){
     app.use((req, res) => {
         res.status(404).sendFile(path.join(ROOT, '404.html'));
     });
+
+    
 
 
     app.listen(process.env.SERVER_PORT || 3000, ()=>{

@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
 
                 if (response.ok) {
-                    window.location.href = "/login";
+                    window.location.href = "/";
                 }
             });
         }
