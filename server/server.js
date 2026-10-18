@@ -137,7 +137,7 @@ async function main(){
                 httpOnly: true,
                 secure: false,
                 sameSite: "lax",
-                maxAge: 100 * 60 * 60 * 1000
+                maxAge: 100000 * 60 * 60 * 1000
             })
 
             res.json({ message: "loggined" });
@@ -185,12 +185,56 @@ async function main(){
         }
     })
 
-    // app.get('/user/getAvatar', auth, avatarController.GetAvatar);
+    app.get('/user/getAvatar', auth, avatarController.GetAvatar);
     app.post('/user/uploadAvatar', auth, upload.single("avatar"), avatarController.UploadAvatar);
     app.delete('/user/deleteAvatar', auth, avatarController.DeleteAvatar);
 
+
+    app.patch("/user/updateData", auth, async(req, res) =>{
+        try {
+            const {first_name, sur_name, email, tel, current_password, new_password } = req.body;
+            const userId = req.user.userId;
+
+            const userResult = await pool.query(
+                "SELECT hash_password FROM users WHERE id = $1",
+                [userId]
+            );
+            let passwordHash = userResult.rows[0].hash_password;
+
+            if (new_password) {
+                if (!current_password) {
+                    return res.status(400).json({
+                        message: "Введите текущий пароль."
+                    });
+                }
+
+                const isValid = await bcrypt.compare( current_password, passwordHash );
+                if (!isValid) {
+                    return res.status(400).json({message: "Текущий пароль неверный."});
+                }
+                passwordHash = await bcrypt.hash(new_password, 12);
+            }
+
+            const updatedUser = await pool.query(
+                `UPDATE users SET first_name = $1,  sur_name = $2, email = $3, tel = $4, hash_password = $5 WHERE id = $6
+                RETURNING id, first_name, sur_name, email, tel`,
+                [ first_name, sur_name, email, tel, passwordHash, userId ]
+            );
+
+            return res.status(200).json({ message: "Данные успешно обновлены.", user: updatedUser.rows[0] });
+        } catch (e) {
+            console.error(e);
+            if (e.code === "23505") {
+                return res.status(409).json({
+                    message: "Этот email уже используется."
+                });
+            }
+            return res.status(500).json({message: "Ошибка сервера при обновлении данных."});
+        }
+    })
+
     //========== 404 ==========//
-    //после ннего ничегоне писать
+    //после его ничегоне писать
     app.use((req, res) => {
         res.status(404).sendFile(path.join(ROOT, '404.html'));
     });

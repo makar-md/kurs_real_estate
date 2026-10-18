@@ -23,7 +23,7 @@ export async function DeleteAvatar(req,res){
             [req.user.userId]
         )
         const result = dbData.rows[0];
-        const t = await deleteFile(result.avatar)
+        const t = await deleteFile(result.avatar_file)
         const dbDataUdate = await pool.query(
             "update users set avatar_file = null where id = $1",
             [req.user.userId]

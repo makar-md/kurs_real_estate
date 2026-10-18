@@ -112,4 +112,86 @@ async function deleteAvatar(){
     }
 }
 
+const deleteAvatarBtn = document.getElementById("delete-avatar");
+deleteAvatarBtn.addEventListener("click", deleteAvatar);
+async function deleteAvatar() {
+    try {
+        const res = await fetch("/user/deleteAvatar", {
+            method: "DELETE",
+            credentials: "include"
+        });
 
+        const resData = await res.json();
+
+        if (!res.ok) {
+            throw new Error(resData.message || "Не удалось удалить аватар");
+        }
+
+        avatar.src = "/assets/default_avatar.webp";
+        avatarInput.value = "";
+
+        alert("Фотография удалена");
+    } catch (e) {
+        alert(e.message);
+    }
+}
+
+const profile = document.getElementById("profile-form");
+profile.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const currentPassword = profile.current_password.value;
+    const newPassword = profile.new_password.value;
+    const confirmPassword = profile.confirm_password.value;
+
+    if (newPassword || confirmPassword || currentPassword) {
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            profileMessage.textContent = "Заполните все поля пароля.";
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            profileMessage.textContent = "Новый пароль должен содержать минимум 8 символов.";
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            profileMessage.textContent = "Пароли не совпадают.";
+            return;
+        }
+    }
+
+    const data = {
+        first_name: profile.first_name.value.trim(),
+        sur_name: profile.sur_name.value.trim(),
+        email: profile.email.value.trim(),
+        tel: profile.tel.value.trim(),
+        current_password: currentPassword,
+        new_password: newPassword
+    };
+
+    try {
+        const res = await fetch("/user/updateData", {
+            method: "PATCH",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            throw new Error(result.message || "Не удалось обновить данные");
+        }
+
+        alert("Данные успешно обновлены.");
+
+        profile.current_password.value = "";
+        profile.new_password.value = "";
+        profile.confirm_password.value = "";
+    } catch (e) {
+        profileMessage.textContent = e.message;
+    }
+});
