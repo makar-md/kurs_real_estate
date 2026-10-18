@@ -35,7 +35,7 @@ document.getElementById("submitBtn").addEventListener("click", async(event) => {
 
     try {
         const res = await fetchServer(data)
-        if (res) window.location.href = '/profile';
+        if (res) window.location.href = '/';
     } catch (e) {
         console.log(e)
         alert(e)

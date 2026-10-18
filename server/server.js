@@ -3,7 +3,6 @@ import cookieParser from 'cookie-parser'
 import cors from "cors"
 import dotenv from "dotenv"
 import express, { json } from 'express'
-import helmet from 'helmet'
 import jwt from "jsonwebtoken"
 import path, { dirname } from 'path'
 import swaggerUi from 'swagger-ui-express'
@@ -21,7 +20,7 @@ const ROOT = path.join(__dirname, '..', 'frontend', 'pages')
 const app = express()
 dotenv.config()
 
-app.use(json(), helmet(), cookieParser())
+app.use(json(), cookieParser())
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerFile));
 app.use(express.static(path.join(__dirname, '..', 'frontend')))
 app.use(cors({
@@ -46,6 +45,9 @@ async function main(){
     })
     app.get('/privacy', async(req, res) =>{
         res.sendFile(path.join(ROOT, 'privacy.html'));
+    })
+    app.get('/contacts', async(req, res) =>{
+        res.sendFile(path.join(ROOT, 'contacts.html'));
     })
 
     app.post('/register/user', async (req,res) =>{
@@ -121,6 +123,13 @@ async function main(){
             return res.status(500).json({message: "server error"})
         }
     })
+    // auth обязательно без скобок
+    app.get("/isLogined",auth, (req,res) =>{
+        res.status(200).json({
+            message: "ok",
+            user: req.user
+        });
+    })
     app.post("/logout", (req, res) => {
         res.clearCookie("token", {
             httpOnly: true,
@@ -131,12 +140,6 @@ async function main(){
         res.json({ message: "Logged out" });
     });
 
-    app.get("/profile", auth, async (req, res) => {
-        res.json({
-            message: "Ты авторизован",
-            user: req.user
-        });
-    });
     app.use((req, res) => {
         res.status(404).sendFile(path.join(ROOT, '404.html'));
     });
