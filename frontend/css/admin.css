@@ -614,3 +614,23 @@ textarea {
 .status_select {
     padding-right: 30px;
 }
+.delete_user {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.delete_user:hover {
+    background: #fff0f0;
+}
+
+.delete_user:hover svg {
+    fill: #dc3545;
+}

@@ -48,6 +48,23 @@ async function loadUsers(search='') {
 
 function createUserRow(user) {
     const tr = document.createElement('tr');
+    const td_icon = document.createElement('td');
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.className = 'delete_user';
+    button.dataset.id = user.id;
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '48 -912 864 864');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('fill', '#1f1f1f');
+    svg.innerHTML = '<path d="M312-144q-29.7 0-50.85-21.15Q240-186.3 240-216v-480h-48v-72h192v-48h192v48h192v72h-48v479.57Q720-186 698.85-165T648-144H312Zm336-552H312v480h336v-480ZM384-288h72v-336h-72v336Zm120 0h72v-336h-72v336ZM312-696v480-480Z"/>';
+
+    button.append(svg);
+    td_icon.append(button);
+    tr.append(td_icon);
 
     for (const value of [ user.id, user.first_name, user.sur_name, user.email, user.tel ]) {
         const td = document.createElement('td');
@@ -147,3 +164,28 @@ document.getElementById('users_table_body').addEventListener('change', async (ev
     }
 });
 
+document.getElementById('users_table_body').addEventListener('click', async (event) => {
+    const button = event.target.closest('.delete_user');
+    if (!button) return;
+
+    const id = button.dataset.id;
+    if (!confirm('Удалить пользователя?')) return;
+
+    try {
+        const res = await fetch(`/admin/users/${id}/delete`, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            throw new Error(result.message || 'Не удалось удалить пользователя');
+        }
+
+        await loadUsers();
+        await getStats();
+    } catch (error) {
+        alert(error.message);
+    }
+});

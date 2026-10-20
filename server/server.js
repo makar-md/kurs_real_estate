@@ -316,6 +316,18 @@ async function main(){
             res.status(500).json({ message: 'Ошибка сервера' });
         }
     });
+    app.delete('/admin/users/:id/delete', auth, isAdmin, async (req, res) => {
+        try {
+            const id = Number(req.params.id);
+            const result = await pool.query(`
+                delete from users where id = $1 
+            `, [id]);
+            res.json({ message: 'пользователь удалер' });
+        } catch (e) {
+            console.error('Ошибка удаления пользователя:', e);
+            res.status(500).json({ message: e.getMessage });
+        }
+    });
 
 
 
