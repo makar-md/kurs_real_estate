@@ -14,14 +14,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         const desktopLink = document.createElement("a");
         desktopLink.id = "admin-link";
         desktopLink.className = "capsule-link";
-        desktopLink.href = "/admin";
+        desktopLink.href = "/admin/users";
         desktopLink.textContent = "Админка";
 
         const mobileItem = document.createElement("li");
         const mobileLink = document.createElement("a");
         mobileLink.id = "admin-link-mobile";
         mobileLink.className = "dropdown-item";
-        mobileLink.href = "/admin";
+        mobileLink.href = "/admin/users";
         mobileLink.textContent = "Админка";
 
         mobileItem.appendChild(mobileLink);

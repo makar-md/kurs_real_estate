@@ -61,8 +61,14 @@ async function main(){
     app.get('/profile', auth, async(req, res) =>{
         res.sendFile(path.join(ROOT, 'profile.html'));
     })
-    app.get('/admin', auth, isAdmin, (req, res) => {
-        res.status(404).sendFile(path.join(ROOT, 'admin_panel.html'));
+    app.get('/admin/users', auth, isAdmin, (req, res) => {
+        res.sendFile(path.join(ROOT, 'admin', 'admin_users.html'));
+    });
+    app.get('/admin/requests', auth, isAdmin, (req, res) => {
+        res.sendFile(path.join(ROOT, 'admin', 'admin_requests.html'));
+    });
+    app.get('/admin/products', auth, isAdmin, (req, res) => {
+        res.sendFile(path.join(ROOT, 'admin', 'admin_products.html'));
     });
 
     //========== Регистрация ==========//
