@@ -42,52 +42,49 @@
             <div class="col-6 col-xl-4">
                 <div class="admin-card admin-stat">
                     <div class="admin-stat-label">Всего пользователей</div>
-                    <div class="admin-stat-value" id="total-users">—</div>
+                    <div class="admin-stat-value" id="total_users">—</div>
                 </div>
             </div>
             <div class="col-6 col-xl-4">
                 <div class="admin-card admin-stat">
                     <div class="admin-stat-label">Активные аккаунты</div>
-                    <div class="admin-stat-value" id="active-users">—</div>
+                    <div class="admin-stat-value" id="active_users">—</div>
                 </div>
             </div>
             <div class="col-12 col-xl-4">
                 <div class="admin-card admin-stat">
                     <div class="admin-stat-label">Заблокированные</div>
-                    <div class="admin-stat-value" id="blocked-users">—</div>
+                    <div class="admin-stat-value" id="blocked_users">—</div>
                 </div>
             </div>
         </div>
 
         <section class="admin-card">
             <div class="admin-toolbar">
-                <input id="user-search" class="form-control" style="max-width:320px"
-                       placeholder="Поиск по имени или email">
-                <select id="user-status-filter" class="form-select" style="max-width:190px">
-                    <option value="">Все статусы</option>
-                    <option value="active">Активные</option>
-                    <option value="blocked">Заблокированные</option>
-                </select>
+                <input id="user_search" class="form-control" style="max-width:320px" placeholder="Поиск по email">
             </div>
 
-            <div class="admin-table-wrap">
-                <table class="table admin-table">
+            <div class="table-responsive">
+                <table class="table align-middle admin-table">
                     <thead>
-                    <tr>
-                        <th>Пользователь</th>
-                        <th>Телефон</th>
-                        <th>Роль</th>
-                        <th>Статус</th>
-                        <th>Действия</th>
-                    </tr>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя</th>
+                            <th>Фамилия</th>
+                            <th>Email</th>
+                            <th>Телефон</th>
+                            <th>Статус</th>
+                            <th>Роль</th>
+                        </tr>
                     </thead>
-                    <tbody id="users-table-body">
-                    <tr><td colspan="5" class="admin-empty">Загрузка пользователей...</td></tr>
+                    <tbody id="users_table_body">
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                Загрузка пользователей...
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
-            </div>
-            <div class="admin-pagination">
-                <span class="admin-muted" id="users-count">Загрузка...</span>
             </div>
         </section>
     </main>
@@ -106,7 +103,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/js/admin-users.js"></script>
+<script src="/js/admin_pannel/admin_users.js"></script>
 <script src="/js/admin.common.js"></script>
 </body>
 </html>

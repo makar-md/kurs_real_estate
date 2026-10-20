@@ -75,7 +75,7 @@ async function main(){
     app.post('/register/user', async (req,res) =>{
         const {email, password, firstName, surName, tel} =  req.body;
         const data = {email, password, firstName, surName, tel};
-        if(validateEmail(data.email)){
+        if(!validateEmail(data.email)){
             return res.status(400).json({message: "неверный формат почты"})
         }
         try{
@@ -88,16 +88,21 @@ async function main(){
                 ['пользователь']
             );
             const roleId = role.rows[0].id;
+            const status = await pool.query(
+                "select id from statuses where name=$1",
+                ['active']
+            )
+            const statusId = status.rows[0].id
             if (result.rowCount > 0){
                 return res.status(400).json({message: "пользователь с такими данными уже существует"})
             }
             const hash = await bcrypt.hash(password, SALT);
 
             const resultServer = await pool.query(
-                 `INSERT INTO users (email, tel, first_name, sur_name, hash_password,  role_id)
-                    VALUES ($1, $2, $3, $4, $5, $6)
+                 `INSERT INTO users (email, tel, first_name, sur_name, hash_password,  role_id, status_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7)
                     RETURNING id, email`,
-                    [email, tel, firstName, surName, hash, roleId]
+                    [email, tel, firstName, surName, hash, roleId, statusId]
             );
             const user = resultServer.rows[0];
             res.status(200).json({
@@ -121,6 +126,11 @@ async function main(){
                 'SELECT * FROM users WHERE email = $1',
                 [data.email]
             );
+            const status = await pool.query(
+                "select id from statuses where name=$1",
+                ['ban']
+            )
+            const statusId = status.rows[0]
             if (dbData.rowCount === 0){
                 return res.status(400).json({message: "пользователь с такими данными не существует"})
             }
@@ -130,6 +140,9 @@ async function main(){
             if (!match) {
                 return res.status(400).json({ message: "Неверный логин или пароль" });
             }
+            if(user.statusId === statusId ){
+                return res.status(400).json({ message: "Пользователь заблокирован" });
+            }
             const token = jwt.sign(
                 {
                     userId: user.id,
@@ -137,7 +150,7 @@ async function main(){
                     roleId: user.role_id
                 },
                 process.env.JWT_SECRET,
-                { expiresIn: "1h" }
+                { expiresIn: "100h" }
             )
             res.cookie("token", token, {
                 httpOnly: true,
@@ -238,6 +251,73 @@ async function main(){
             return res.status(500).json({message: "Ошибка сервера при обновлении данных."});
         }
     })
+
+    app.get('/admin/getStats', auth, isAdmin, async(req, res) =>{
+        try {
+            const dataDb = await pool.query(
+                `select count(*), (select count(id) from users where status_id = (select id from statuses where name = 'active')) as active,
+                    (select count(id) from users where status_id = (select id from statuses where name = 'ban')) as ban  from users;`
+            )
+            const data = {
+                total: Number(dataDb.rows[0].count),
+                active: Number(dataDb.rows[0].active),
+                ban: Number(dataDb.rows[0].ban)
+            };
+            return res.status(200).json(data);
+        } catch (e){
+            console.error('Ошибка получения статистики:', e);
+            return res.status(500).json({ message: e.getMessage});
+        }
+    })
+   app.get('/admin/getUsers', auth, isAdmin, async(req, res) =>{
+        const search = String(req.query.search || '').trim()
+        const status = String(req.query.status || '');
+        try {
+            const dataDb = await pool.query(
+                `SELECT id, first_name, sur_name, email, tel, (select name from statuses where id = status_id)as status,
+                (select name from roles where id = role_id) as role
+                FROM users WHERE email ILIKE $1 ORDER BY id ASC`,
+                [`%${search}%`]
+            )
+            return res.status(200).json(dataDb.rows);
+        } catch (e){
+            console.error('Ошибка получения пользователей:', e);
+            return res.status(500).json({ message: e.getMessage});
+        }
+    })
+    
+    app.patch('/admin/users/:id/status', auth, isAdmin, async (req, res) => {
+        try {
+            const id = Number(req.params.id);
+            const { status } = req.body;
+
+            const result = await pool.query(`
+                UPDATE users SET status_id = (SELECT id FROM statuses WHERE name = $1) WHERE id = $2 
+            `, [status, id]);
+            res.json({ message: 'Статус изменён' });
+        } catch (e) {
+            console.error('Ошибка изменения статуса:', e);
+            res.status(500).json({ message: e.getMessage });
+        }
+    });
+
+    app.patch('/admin/users/:id/role', auth, isAdmin, async (req, res) => {
+        try {
+            const id = Number(req.params.id);
+            const { role } = req.body;
+
+            const result = await pool.query(`
+                UPDATE users SET role_id = (SELECT id FROM roles WHERE name = $1) WHERE id = $2
+            `, [role, id]);
+
+            res.json({ message: 'Роль изменена' });
+        } catch (error) {
+            console.error('Ошибка изменения роли:', error);
+            res.status(500).json({ message: 'Ошибка сервера' });
+        }
+    });
+
+
 
     //========== 404 ==========//
     //после его ничегоне писать

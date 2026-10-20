@@ -50,7 +50,7 @@ async function fetchServer(data){
     const result = await res.json();
 
     if (!res.ok) {
-        throw new Error(result.error);
+        throw new Error(result.message);
     }
     return result;
 }

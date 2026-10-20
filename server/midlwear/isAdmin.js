@@ -16,7 +16,7 @@ export default async function(req, res, next){
         req.user = decoded;
         const role = await pool.query(
             'SELECT id FROM roles WHERE name = $1',
-            ['администратор']
+            ['admin']
         );
         const roleId = role.rows[0].id;
 

@@ -81,12 +81,32 @@
         }
       }
     },
-    "/admin": {
+    "/admin/users": {
       "get": {
         "description": "",
         "responses": {
-          "404": {
-            "description": "Not Found"
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/requests": {
+      "get": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/products": {
+      "get": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -252,7 +272,7 @@
       }
     },
     "/user/updateData": {
-      "put": {
+      "patch": {
         "description": "",
         "parameters": [
           {
@@ -292,6 +312,39 @@
           },
           "409": {
             "description": "Conflict"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/admin/getStats": {
+      "get": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/admin/getUsers": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           },
           "500": {
             "description": "Internal Server Error"
