@@ -21,3 +21,20 @@ CREATE TABLE users (
     role_id INTEGER references roles(id) on delete cascade on update cascade
     status_id INTEGER references statuses(id) on delete cascade on update cascade
 )
+
+create table apartments(
+    id serial primary key,
+    adres varchar not null,
+    count_rooms int check (count_rooms > 0),
+    square decimal(6,2) check (square > 0),
+    floor int check (floor > 0),
+    price decimal(15,2) check (price > 0),
+    repair_id int references repair_categories(id) 
+        on delete set null on update cascade,
+    description text
+)
+
+create table repair_categories(
+	id serial primary key,
+	name varchar not null
+)
