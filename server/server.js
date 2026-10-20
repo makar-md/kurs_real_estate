@@ -329,6 +329,57 @@ async function main(){
         }
     });
 
+    app.get("/apartament/getRepair", auth, isAdmin, async(req, res)=>{
+        try{
+            const dbData = await pool.query(`
+                SELECT * FROM repair_categories    
+            `)
+            return res.status(200).json(dbData.rows)
+        } catch (e){
+            console.error('Ошибка получение ремонта:', error);
+            return res.status(500).json({ message: 'Не удалось получить данные' });
+        }
+    })
+
+    app.post("/apartament/create", auth, isAdmin, upload.array('images', 10), async(req, res)=>{
+        const ownerId = req.user.userId;
+        try{
+            const data = JSON.parse(req.body.data);
+            await pool.query('BEGIN');
+            const apartmentResult = await pool.query(
+                `INSERT INTO apartments (address, count_rooms, square, floor, price, repair_id, description, user_id)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+                [ data.address.trim(), Number(data.count_rooms), Number(data.square), Number(data.floor), Number(data.price),
+                    data.repair_id ? Number(data.repair_id) : null, data.description?.trim() || null, ownerId]
+            );
+
+            const apartmentId = apartmentResult.rows[0].id;
+            const files = req.files || [];
+
+            for (const file of files) {
+                await pool.query(
+                    `INSERT INTO apartments_images (img, apartments_id)
+                    VALUES ($1, $2)`,
+                    [file.filename, apartmentId]
+                );
+            }
+
+            await pool.query('COMMIT');
+
+            return res.status(201).json({ message: 'Объявление создано'});
+        } catch (error) {
+            await pool.query('ROLLBACK');
+
+            console.error('Ошибка создания объявления:', error);
+            if (req.files?.length) {
+                await deleteFiles(req.files);
+            }
+            return res.status(500).json({
+                message: 'Не удалось создать объявление'
+            });
+        }
+    });
+
 
 
     //========== 404 ==========//

@@ -4,7 +4,6 @@ const imageInput = document.getElementById('apartment_images');
 const imageGrid = document.getElementById('apartment_image_grid');
 
 let selectedImages = [];
-
 function renderImages() {
     imageGrid.replaceChildren();
 

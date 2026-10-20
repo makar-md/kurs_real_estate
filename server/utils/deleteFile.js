@@ -1,4 +1,4 @@
-import fs from "fs/promises";
+import fs from "fs/promises"
 import path from "path"
 
 export async function deleteFiles(files){
@@ -26,4 +26,3 @@ export async function deleteFile(filename) {
         throw err;
     }
 }
-//1783348871485-822934.jpg
