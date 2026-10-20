@@ -42,50 +42,35 @@
         </header>
 
         <div class="row g-3 mb-4">
-            <div class="col-6 col-xl-4">
+            <div class="col-12">
                 <div class="admin-card admin-stat">
                     <div class="admin-stat-label">Всего позиций</div>
-                    <div class="admin-stat-value" id="total-items">—</div>
-                </div>
-            </div>
-            <div class="col-6 col-xl-4">
-                <div class="admin-card admin-stat">
-                    <div class="admin-stat-label">Активные</div>
-                    <div class="admin-stat-value" id="active-items">—</div>
-                </div>
-            </div>
-            <div class="col-12 col-xl-4">
-                <div class="admin-card admin-stat">
-                    <div class="admin-stat-label">Скрытые</div>
-                    <div class="admin-stat-value" id="hidden-items">—</div>
+                    <div class="admin-stat-value" id="total_items">—</div>
                 </div>
             </div>
         </div>
 
         <section class="admin-card">
             <div class="admin-toolbar">
-                <input id="catalog-search" class="form-control"
-                       style="max-width:320px" placeholder="Поиск по названию">
-                <select id="catalog-status-filter" class="form-select" style="max-width:180px">
-                    <option value="">Все позиции</option>
-                    <option value="active">Активные</option>
-                    <option value="hidden">Скрытые</option>
-                </select>
+                <input id="apartment_search" class="form-control" style="max-width:320px" placeholder="Поиск по адресу">
             </div>
 
             <div class="admin-table-wrap">
                 <table class="table admin-table">
                     <thead>
-                    <tr>
-                        <th>Позиция</th>
-                        <th>Категория</th>
-                        <th>Цена</th>
-                        <th>Статус</th>
-                        <th>Действия</th>
-                    </tr>
+                        <tr>
+                            <th></th>
+                            <th>ID</th>
+                            <th>Адрес</th>
+                            <th>Количество Комнат</th>
+                            <th>Площадь</th>
+                            <th>Этаж</th>
+                            <th>Цена</th>
+                            <th>Ремонт</th>
+                        </tr>
                     </thead>
-                    <tbody id="catalog-table-body">
-                    <tr><td colspan="5" class="admin-empty">Загрузка каталога...</td></tr>
+                    <tbody id="apartments_table_body">
+                        <tr><td colspan="5" class="admin-empty">Загрузка каталога...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -144,9 +129,6 @@
 
                     <div class="mt-3" id="select_repair">
                         <label for="apartment_repair" class="form-label">Категория ремонта</label>
-                        <!-- <select class="form-select" id="apartment_repair" name="repair_id">
-                            <option value="">Без категории</option>
-                        </select> -->
                     </div>
 
                     <div class="mt-4">

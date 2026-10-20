@@ -329,7 +329,7 @@ async function main(){
         }
     });
 
-    app.get("/apartament/getRepair", auth, isAdmin, async(req, res)=>{
+    app.get("/apartment/getRepair", auth, isAdmin, async(req, res)=>{
         try{
             const dbData = await pool.query(`
                 SELECT * FROM repair_categories    
@@ -341,7 +341,7 @@ async function main(){
         }
     })
 
-    app.post("/apartament/create", auth, isAdmin, upload.array('images', 10), async(req, res)=>{
+    app.post("/apartment/create", auth, isAdmin, upload.array('images', 10), async(req, res)=>{
         const ownerId = req.user.userId;
         try{
             const data = JSON.parse(req.body.data);
@@ -379,6 +379,138 @@ async function main(){
             });
         }
     });
+    app.get('/apartment/getStats', auth, isAdmin, async(req, res) =>{
+        try {
+            const dataDb = await pool.query(
+                `select count(*) from apartments a ;`
+            )
+            const data = {
+                total: Number(dataDb.rows[0].count),
+            };
+            return res.status(200).json(data);
+        } catch (e){
+            console.error('Ошибка получения статистики:', e);
+            return res.status(500).json({ message: e.getMessage});
+        }
+    })
+   app.get('/apartment/getData', auth, isAdmin, async(req, res) =>{
+        const search = String(req.query.search || '').trim()
+        const status = String(req.query.status || '');
+        try {
+            const dataDb = await pool.query(
+                `SELECT id, address, count_rooms, square, floor, price,
+                 (select name from repair_categories where id = repair_id) as repair
+                 FROM apartments a WHERE address ILIKE $1 ORDER BY id ASC`,
+                [`%${search}%`]
+            )
+            return res.status(200).json(dataDb.rows);
+        } catch (e){
+            console.error('Ошибка получения объявлений:', e);
+            return res.status(500).json({ message: e.getMessage});
+        }
+    })
+    app.delete('/admin/apartment/:id/delete', auth, isAdmin, async (req, res) => {
+        try {
+            const id = Number(req.params.id);
+            const result = await pool.query(`
+                delete from apartments where id = $1 
+            `, [id]);
+            res.json({ message: 'объявление удалено' });
+        } catch (e) {
+            console.error('Ошибка удаления объявления:', e);
+            res.status(500).json({ message: e.getMessage });
+        }
+    });
+
+    app.get('/apartment/:id', auth, isAdmin, async (req, res) => {
+        try {
+            const id = Number(req.params.id);
+
+            const apartmentResult = await pool.query(
+                `SELECT a.id, a.address, a.count_rooms, a.square, a.floor, a.price, a.repair_id, a.description
+                FROM apartments a WHERE a.id = $1`,
+                [id]
+            );
+
+            const imagesResult = await pool.query(
+                `SELECT id, img FROM apartments_images WHERE apartments_id = $1 ORDER BY id`,
+                [id]
+            );
+
+            return res.json({
+                ...apartmentResult.rows[0],
+                images: imagesResult.rows
+            });
+        } catch (error) {
+            console.error('Ошибка получения квартиры:', error);
+            return res.status(500).json({ message: 'Не удалось получить объявление' });
+        }
+    });
+    
+    app.put( '/apartment/:id', auth, isAdmin, upload.array('images', 10), async (req, res) => {
+        let transactionStarted = false;
+        try {
+            const id = Number(req.params.id);
+            const data = JSON.parse(req.body.data || '{}');
+            const deletedImages = JSON.parse(req.body.deleted_images || '[]');
+
+            const { address, count_rooms, square, floor, price, repair_id, description } = data;
+            await pool.query('BEGIN');
+            transactionStarted = true;
+
+            const existing = await pool.query(
+                'SELECT id FROM apartments WHERE id = $1',
+                [id]
+            );
+
+            if (!existing.rowCount) {
+                await pool.query('ROLLBACK');
+                transactionStarted = false;
+                return res.status(404).json({ message: 'Объявление не найдено' });
+            }
+
+            await pool.query(
+                `UPDATE apartments SET address = $1, count_rooms = $2, square = $3, floor = $4, price = $5, repair_id = $6, description = $7 WHERE id = $8`,
+                [ address.trim(), Number(count_rooms), Number(square), Number(floor),
+                    Number(price), repair_id ? Number(repair_id) : null, description?.trim() || null, id ]
+            );
+
+            if (deletedImages.length) {
+                await pool.query( `
+                    DELETE FROM apartments_images WHERE apartments_id = $1 AND id = ANY($2::int[])
+                    `,
+                    [id, deletedImages]
+                );
+            }
+
+            for (const file of req.files || []) {
+                await pool.query(
+                    `INSERT INTO apartments_images (img, apartments_id) VALUES ($1, $2)`,
+                    [file.filename, id]
+                );
+            }
+
+            await pool.query('COMMIT');
+            transactionStarted = false;
+            return res.json({ message: 'Объявление обновлено' });
+        } catch (error) {
+            if (pool && transactionStarted) {
+                await pool.query('ROLLBACK');
+            }
+
+            if (req.files?.length) {
+                await deleteFiles(req.files).catch(console.error);
+            }
+
+            console.error('Ошибка обновления квартиры:', error);
+            return res.status(500).json({
+                message: error.message === 'У квартиры может быть не более 10 фотографий'
+                    ? error.message
+                    : 'Не удалось обновить объявление'
+            });
+        } 
+    });
+
 
 
 
