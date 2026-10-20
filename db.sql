@@ -2,7 +2,7 @@ create table roles(
 	id serial primary key,
 	name varchar(50) not null
 )
-insert into roles (name) values('пользователь'),('администратор')
+insert into roles (name) values('user'),('admin')
 
 create table statuses(
 	id serial primary key,
@@ -22,19 +22,25 @@ CREATE TABLE users (
     status_id INTEGER references statuses(id) on delete cascade on update cascade
 )
 
+create table repair_categories(
+	id serial primary key,
+	name varchar not null
+);
+
 create table apartments(
     id serial primary key,
-    adres varchar not null,
+    address varchar not null,
     count_rooms int check (count_rooms > 0),
     square decimal(6,2) check (square > 0),
     floor int check (floor > 0),
     price decimal(15,2) check (price > 0),
-    repair_id int references repair_categories(id) 
-        on delete set null on update cascade,
-    description text
-)
+    repair_id int references repair_categories(id) on delete set null on update cascade,
+    description varchar,
+    user_id INTEGER references user(id) on delete cascade on update cascade
+);
 
-create table repair_categories(
+create table apartments_images(
 	id serial primary key,
-	name varchar not null
+	img varchar not null,
+	apartments_id int references apartments(id) on delete set null on update cascade
 )
