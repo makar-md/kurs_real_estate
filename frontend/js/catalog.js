@@ -31,8 +31,11 @@
     async function load() {
         grid.innerHTML = '<div class="catalog-empty">Загрузка…</div>';
         try {
-            const res = await fetch('/apartment/getData?' + buildQuery());
-            if (!res.ok) throw new Error('Ошибка загрузки');
+            const res = await fetch('/apartment/getCatalog?' + buildQuery());
+            if (!res.ok) {
+                console.error('Ошибка каталога:', res.status);
+                throw new Error(res.message || `Ошибка HTTP ${res.status}`);
+            }
             const list = await res.json();
             count.textContent = `Найдено: ${list.length}`;
             if (!list.length) {
@@ -43,7 +46,7 @@
                 <article class="catalog-card">
                     <div class="catalog-card-image">
                         ${a.cover
-                            ? `<img src="/uploads/apartments/${encodeURIComponent(a.cover)}" alt="${esc(a.address)}" loading="lazy">`
+                            ? `<img src="/uploadFiles/apartments/${encodeURIComponent(a.cover)}" alt="${esc(a.address)}" loading="lazy">`
                             : `<div class="catalog-card-noimg">Нет фото</div>`}
                     </div>
                     <div class="catalog-card-body">
