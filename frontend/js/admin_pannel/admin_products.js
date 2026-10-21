@@ -32,6 +32,7 @@ form.addEventListener('submit', async(event)=>{
 
 async function SaveRoute(url, method) {
     const formData = new FormData(form);
+    formData.append('folder', 'apartments'); 
     const files = formData.getAll('images');
     formData.delete('images');
     const data = Object.fromEntries(formData.entries());
@@ -130,7 +131,7 @@ function createapartmentRow(apartment) {
     }
     tr.style.cursor = 'pointer';
     tr.addEventListener('click', (e) => {
-        if (e.target.closest('button')) return; // не мешаем кнопке удаления
+        if (e.target.closest('button')) return;
         window.location.href = `/apartment/edit/${apartment.id}`;
     });
     return tr;

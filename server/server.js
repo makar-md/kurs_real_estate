@@ -446,6 +446,10 @@ async function main(){
             return res.status(500).json({ message: 'Не удалось получить объявление' });
         }
     });
+
+    app.get('/apartment/edit/:id', auth, isAdmin, (req, res) => {
+        res.sendFile(path.join(ROOT, 'admin', 'admin_apartment_edit.html'));
+    });
     
     app.put( '/apartment/:id', auth, isAdmin, upload.array('images', 10), async (req, res) => {
         let transactionStarted = false;
@@ -510,6 +514,8 @@ async function main(){
             });
         } 
     });
+
+
 
 
 
