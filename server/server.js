@@ -70,6 +70,15 @@ async function main(){
     app.get('/admin/products', auth, isAdmin, (req, res) => {
         res.sendFile(path.join(ROOT, 'admin', 'admin_products.html'));
     });
+    app.get('/apartment/edit/:id', auth, isAdmin, (req, res) => {
+        res.sendFile(path.join(ROOT, 'admin', 'admin_apartment_edit.html'));
+    });
+    app.get('/catalog', (req, res) => {
+        res.sendFile(path.join(ROOT, 'catalog.html'));
+    });
+    app.get('/apartment/view/:id', (req, res) => {
+        res.sendFile(path.join(ROOT, 'apartment.html'));
+    });
 
     //========== Регистрация ==========//
     app.post('/register/user', async (req,res) =>{
@@ -191,6 +200,7 @@ async function main(){
         });
     })
 
+    //========== Работа с профилем ==========//
     app.get('/user/getData', auth, async (req, res) =>{
         try{
             const dbData = await pool.query(
@@ -203,6 +213,7 @@ async function main(){
             return res.status(500).json({message: e.message})
         }
     })
+
 
     app.get('/user/getAvatar', auth, avatarController.GetAvatar);
     app.post('/user/uploadAvatar', auth, upload.single("avatar"), avatarController.UploadAvatar);
@@ -252,6 +263,7 @@ async function main(){
         }
     })
 
+    //========== Админка пользователи ==========//
     app.get('/admin/getStats', auth, isAdmin, async(req, res) =>{
         try {
             const dataDb = await pool.query(
@@ -329,15 +341,13 @@ async function main(){
         }
     });
 
+    //========== Админка объявления ==========//
     app.get("/apartment/getRepair", auth, isAdmin, async(req, res)=>{
-        try{
-            const dbData = await pool.query(`
-                SELECT * FROM repair_categories    
-            `)
-            return res.status(200).json(dbData.rows)
-        } catch (e){
-            console.error('Ошибка получение ремонта:', error);
-            return res.status(500).json({ message: 'Не удалось получить данные' });
+        try {
+            const r = await pool.query('SELECT id, name FROM repair_categories ORDER BY name');
+            res.json(r.rows);
+        } catch (e) {
+            res.status(500).json({ message: e.message });
         }
     })
 
@@ -446,10 +456,6 @@ async function main(){
             return res.status(500).json({ message: 'Не удалось получить объявление' });
         }
     });
-
-    app.get('/apartment/edit/:id', auth, isAdmin, (req, res) => {
-        res.sendFile(path.join(ROOT, 'admin', 'admin_apartment_edit.html'));
-    });
     
     app.put( '/apartment/:id', auth, isAdmin, upload.array('images', 10), async (req, res) => {
         let transactionStarted = false;
@@ -515,6 +521,115 @@ async function main(){
         } 
     });
 
+
+    //========== Каталог ==========//
+    app.get('/apartment/getData', async (req, res) => {
+        const search = String(req.query.search || '').trim();
+        const sortMap = {
+            price_asc: 'a.price ASC',
+            price_desc: 'a.price DESC',
+            name: 'a.address ASC',
+            date: 'a.id DESC'
+        };
+        const order = sortMap[req.query.sort] || 'a.id DESC';
+        const where = [];
+        const params = [];
+
+        try {
+            if (search) {
+                params.push(`%${search}%`);
+                where.push(`a.address ILIKE $${params.length}`);
+            }
+
+            for (const [key, column] of [
+                ['repair', 'a.repair_id'],
+                ['rooms', 'a.count_rooms']
+            ]) {
+                if (req.query[key]) {
+                    const value = Number(req.query[key]);
+                    if (!Number.isInteger(value) || value <= 0) {
+                        return res.status(400).json({ message: `Некорректный параметр ${key}` });
+                    }
+                    params.push(value);
+                    where.push(`${column} = $${params.length}`);
+                }
+            }
+
+            for (const [key, operator] of [
+                ['price_min', '>='],
+                ['price_max', '<=']
+            ]) {
+                if (req.query[key] !== undefined && req.query[key] !== '') {
+                    const value = Number(req.query[key]);
+                    if (!Number.isFinite(value) || value < 0) {
+                        return res.status(400).json({ message: `Некорректный параметр ${key}` });
+                    }
+                    params.push(value);
+                    where.push(`a.price ${operator} $${params.length}`);
+                }
+            }
+
+            if (
+                req.query.price_min !== undefined && req.query.price_min !== '' &&
+                req.query.price_max !== undefined && req.query.price_max !== '' &&
+                Number(req.query.price_min) > Number(req.query.price_max)
+            ) {
+                return res.status(400).json({ message: 'Минимальная цена не может превышать максимальную' });
+            }
+
+            const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+            const result = await pool.query(`
+                SELECT a.id, a.address, a.count_rooms, a.square, a.floor,
+                    a.price, a.repair_id, rc.name AS repair,
+                    (SELECT ai.img FROM apartments_images ai
+                        WHERE ai.apartments_id = a.id ORDER BY ai.id LIMIT 1) AS cover
+                FROM apartments a
+                LEFT JOIN repair_categories rc ON rc.id = a.repair_id
+                ${whereSql}
+                ORDER BY ${order}
+            `, params);
+
+            return res.json(result.rows);
+        } catch (e) {
+            console.error('Ошибка получения объявлений:', e);
+            return res.status(500).json({ message: 'Не удалось получить объявления' });
+        }
+    });
+
+    app.get('/apartment/:id/public', async (req, res) => {
+        try {
+            const id = Number(req.params.id);
+
+            if (!Number.isInteger(id) || id <= 0) {
+                return res.status(400).json({ message: 'Некорректный ID квартиры' });
+            }
+
+            const apartment = await pool.query(`
+                SELECT a.id, a.address, a.count_rooms, a.square, a.floor,
+                    a.price, a.repair_id, a.description, rc.name AS repair
+                FROM apartments a
+                LEFT JOIN repair_categories rc ON rc.id = a.repair_id
+                WHERE a.id = $1
+            `, [id]);
+
+            if (!apartment.rowCount) {
+                return res.status(404).json({ message: 'Квартира не найдена' });
+            }
+
+            const images = await pool.query(`
+                SELECT id, img
+                FROM apartments_images
+                WHERE apartments_id = $1
+                ORDER BY id
+            `, [id]);
+
+            return res.json({ ...apartment.rows[0], images: images.rows });
+        } catch (e) {
+            console.error('Ошибка получения квартиры:', e);
+            return res.status(500).json({ message: 'Не удалось получить информацию о квартире' });
+        }
+    });
 
 
 
