@@ -1,4 +1,4 @@
-(() => {
+(async () => {
     const root = document.getElementById('apartment_view');
     if (!root) return;
 
@@ -45,11 +45,7 @@
                     <div class="gallery-column">
                         <div class="gallery-main" id="gallery_main">
                             ${images.length ? `
-                                <img
-                                    id="gallery_active"
-                                    src="${imageUrl(images[0].img)}"
-                                    alt="${esc(a.address || 'Квартира')}"
-                                >
+                                <img id="gallery_active" src="${imageUrl(images[0].img)}" alt="${esc(a.address || 'Квартира')}" >
                                 ${images.length > 1 ? `
                                     <button class="gallery-arrow gallery-prev"
                                             type="button" aria-label="Предыдущее фото">‹</button>
@@ -67,13 +63,8 @@
                         ${images.length > 1 ? `
                             <div class="gallery-thumbnails" id="gallery_thumbnails">
                                 ${images.map((img, n) => `
-                                    <button
-                                        class="gallery-thumb ${n === 0 ? 'active' : ''}"
-                                        type="button"
-                                        data-index="${n}"
-                                        aria-label="Фото ${n + 1}"
-                                        aria-pressed="${n === 0}"
-                                    >
+                                    <button class="gallery-thumb ${n === 0 ? 'active' : ''}" type="button"
+                                        data-index="${n}" aria-label="Фото ${n + 1}" aria-pressed="${n === 0}" >
                                         <img src="${imageUrl(img.img)}"
                                              alt="Фото ${n + 1}">
                                     </button>
@@ -105,7 +96,6 @@
 
                         <div class="apartment-actions">
                             <a class="apartment-contact-btn" href="/contacts">Связаться с нами</a>
-                            <a class="apartment-secondary-btn" href="/catalog">Вернуться в каталог</a>
                         </div>
                     </aside>
                 </section>
@@ -166,6 +156,65 @@
             `;
         }
     }
-
-    load();
 })();
+
+const similar = document.getElementById("similar");
+const money = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadRepairs() {
+    try {
+        const r = await fetch('/apartment/getRepair');
+        const list = await r.json();
+        const sel = document.getElementById('filter_repair');
+        list.forEach(item => {
+            const o = document.createElement('option');
+            o.value = item.id;
+            o.textContent = item.name;
+            sel.appendChild(o);
+        });
+    } catch {}
+}
+
+async function loadSimilar() {
+    similar.innerHTML = '<div class="catalog-empty">Загрузка…</div>';
+    try {
+        const id = Number(location.pathname.split('/').filter(Boolean).pop());
+        const res_1 = await fetch(`/catalog/apartment/${id}/public`);
+        const a = await res_1.json();
+        console.log(`/similar/${a.count_rooms}/${a.square}/${a.floor}/${a.repair}/${a.id}`)
+        const res = await fetch(`/similar/${a.count_rooms}/${a.square}/${a.floor}/${a.repair}/${a.id}` );
+        if (!res.ok) {
+            console.error('Ошибка рекомендаций:', res.status);
+        }
+        const list = await res.json();
+        if (!list.length) {
+            similar.innerHTML = '<div class="catalog-empty">Ничего не найдено.</div>';
+            return;
+        }
+        similar.innerHTML = list.map(ap => `
+            <article class="catalog-card">
+                <div class="catalog-card-image">
+                    ${a.cover
+                        ? `<img src="/uploadFiles/apartments/${encodeURIComponent(ap.cover)}" alt="${esc(ap.address)}" loading="lazy">`
+                        : `<div class="catalog-card-noimg">Нет фото</div>`}
+                </div>
+                <div class="catalog-card-body">
+                    <h3 class="catalog-card-title">${esc(ap.address)}</h3>
+                    <p class="catalog-card-desc">
+                        ${esc(ap.count_rooms)} комн. · ${esc(ap.square)} м² · ${esc(ap.floor)} этаж
+                        ${ap.repair ? ' · ' + esc(ap.repair) : ''}
+                    </p>
+                    <div class="catalog-card-footer">
+                        <div class="catalog-card-price">${money(ap.price)}</div>
+                        <a class="btn btn-dark" href="/apartment/view/${ap.id}">Подробнее</a>
+                    </div>
+                </div>
+            </article>
+        `).join('');
+    } catch (e) {
+        similar.innerHTML = `<div class="catalog-empty text-danger">server ${esc(e.message)}</div>`;
+    }
+}
+
+// loadRepairs();
+// loadSimilar();

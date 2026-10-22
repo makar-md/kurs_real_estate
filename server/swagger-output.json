@@ -654,6 +654,45 @@
         }
       }
     },
+    "/similar/{count_rooms}/{squere}/{floor}/{repair}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "count_rooms",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "squere",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "floor",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "repair",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/apartment/{id}": {
       "get": {
         "description": "",

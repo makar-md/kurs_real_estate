@@ -450,7 +450,6 @@ async function main(){
 
     //========== Каталог ==========//
     app.get('/apartment/getCatalog', async (req, res) => {
-        console.log("==================")
         const search = String(req.query.search || '').trim();
         const sortMap = {
             price_asc: 'a.price ASC',
@@ -513,8 +512,6 @@ async function main(){
                 LEFT JOIN repair_categories rc ON rc.id = a.repair_id
                 ${whereSql} ORDER BY ${order}
             `, params);
-            console.log("====================")
-            console.log(result.rows)
 
             return res.json(result.rows);
         } catch (e) {
@@ -557,6 +554,26 @@ async function main(){
         }
     });
 
+    app.get("/similar/:count_rooms/:square/:floor/:repair/:id", async(req,res) => {
+        const count_rooms = Number(req.params.count_rooms);
+        const square =  Number(req.params.square);
+        const floor =  Number(req.params.floor);
+        const repair = req.params.repair;
+        const id = req.params.id
+        try {
+            const result = await pool.query(`
+                SELECT a.id, a.address, a.count_rooms, a.square, a.floor, a.price, a.repair_id, rc.name AS repair,
+                (SELECT ai.img FROM apartments_images ai WHERE ai.apartments_id = a.id ORDER BY ai.id LIMIT 1) AS cover
+                FROM apartments a LEFT JOIN repair_categories rc ON rc.id = a.repair_id
+                where a.count_rooms = $1 AND a.square = $2  AND a.floor = $3 AND rc.name = $4 AND a.id != $5
+            `, [count_rooms, square, floor, repair, id]);
+
+            return res.json(result.rows);
+        } catch (e) {
+            console.error('Ошибка получения похожих объявлений:', e);
+            return res.status(500).json({ message: 'Не удалось получить объявления' });
+        }
+    })
 
 
 
