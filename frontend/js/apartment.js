@@ -1,103 +1,169 @@
-
 (() => {
     const root = document.getElementById('apartment_view');
     if (!root) return;
 
     const id = Number(location.pathname.split('/').filter(Boolean).pop());
+
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        '&': '&amp;', '<': '&lt;', '>': '&gt;',
+        '"': '&quot;', "'": '&#39;'
     })[c]);
-    const money = n => Number.isFinite(Number(n))
+
+    const money = n => n != null && n !== '' && Number.isFinite(Number(n))
         ? new Intl.NumberFormat('ru-RU').format(Number(n)) + ' ₽'
         : 'Цена не указана';
 
     async function load() {
         try {
-            if (!Number.isSafeInteger(id) || id < 1) throw Error('Некорректный ID');
+            if (!Number.isSafeInteger(id) || id < 1) {
+                throw Error('Некорректный ID объявления');
+            }
 
             const res = await fetch(`/catalog/apartment/${id}/public`);
-            if (!res.ok) throw Error(res.status === 404
-                ? 'Объявление не найдено'
-                : 'Ошибка загрузки объявления');
+
+            if (!res.ok) {
+                throw Error(res.status === 404
+                    ? 'Объявление не найдено'
+                    : 'Не удалось загрузить объявление');
+            }
 
             const a = await res.json();
             const images = (a.images || []).filter(i => i?.img);
+            let active = 0;
+
+            const imageUrl = img =>
+                `/uploadFiles/apartments/${encodeURIComponent(img)}`;
 
             root.innerHTML = `
                 <section class="apartment-heading">
-                    <div>
-                        <div class="apartment-eyebrow">Объект недвижимости</div>
+                    <div class="apartment-heading-main">
                         <h1 class="apartment-title">${esc(a.address || 'Квартира')}</h1>
-                        <div class="apartment-meta">
-                            ${esc(a.count_rooms)} комн. · ${esc(a.square)} м² ·
-                            ${esc(a.floor)} этаж ${a.repair ? '· ' + esc(a.repair) : ''}
-                        </div>
                     </div>
-                    <div class="apartment-status">Объявление</div>
                 </section>
 
-                <div class="apartment-gallery">
-                    ${images.length ? images.map((i, n) => `
-                        <div class="apartment-photo">
-                            <img
-                                src="/uploadFiles/apartments/${encodeURIComponent(i.img)}"
-                                alt="${esc(a.address || 'Квартира')}"
-                                loading="${n ? 'lazy' : 'eager'}"
-                            >
+                <section class="apartment-layout">
+                    <div class="gallery-column">
+                        <div class="gallery-main" id="gallery_main">
+                            ${images.length ? `
+                                <img
+                                    id="gallery_active"
+                                    src="${imageUrl(images[0].img)}"
+                                    alt="${esc(a.address || 'Квартира')}"
+                                >
+                                ${images.length > 1 ? `
+                                    <button class="gallery-arrow gallery-prev"
+                                            type="button" aria-label="Предыдущее фото">‹</button>
+                                    <button class="gallery-arrow gallery-next"
+                                            type="button" aria-label="Следующее фото">›</button>
+                                    <span class="gallery-counter" id="gallery_counter">
+                                        1 / ${images.length}
+                                    </span>
+                                ` : ''}
+                            ` : `
+                                <div class="apartment-photo-empty">Нет фотографий</div>
+                            `}
                         </div>
-                    `).join('') : `
-                        <div class="apartment-photo">
-                            <div class="apartment-photo-empty">Нет фотографий</div>
-                        </div>
-                    `}
-                </div>
 
-                <section class="apartment-content">
-                    <div class="apartment-info-card">
-                        <h2 class="apartment-section-title">Об объекте</h2>
-                        <p class="apartment-description">
-                            ${esc(a.description || 'Описание не добавлено.')}
-                        </p>
-
-                        <div class="apartment-features">
-                            <div class="apartment-feature">
-                                <div class="feature-label">Комнаты</div>
-                                <div class="feature-value">${esc(a.count_rooms ?? '—')}</div>
+                        ${images.length > 1 ? `
+                            <div class="gallery-thumbnails" id="gallery_thumbnails">
+                                ${images.map((img, n) => `
+                                    <button
+                                        class="gallery-thumb ${n === 0 ? 'active' : ''}"
+                                        type="button"
+                                        data-index="${n}"
+                                        aria-label="Фото ${n + 1}"
+                                        aria-pressed="${n === 0}"
+                                    >
+                                        <img src="${imageUrl(img.img)}"
+                                             alt="Фото ${n + 1}">
+                                    </button>
+                                `).join('')}
                             </div>
-                            <div class="apartment-feature">
-                                <div class="feature-label">Площадь</div>
-                                <div class="feature-value">${esc(a.square ?? '—')} м²</div>
-                            </div>
-                            <div class="apartment-feature">
-                                <div class="feature-label">Этаж</div>
-                                <div class="feature-value">${esc(a.floor ?? '—')}</div>
-                            </div>
-                            <div class="apartment-feature">
-                                <div class="feature-label">Ремонт</div>
-                                <div class="feature-value">${esc(a.repair || '—')}</div>
-                            </div>
-                        </div>
+                        ` : ''}
                     </div>
 
-                    <aside class="apartment-price-card">
+                    <aside class="apartment-sidebar card">
                         <div class="price-label">Стоимость объекта</div>
                         <div class="apartment-price">${money(a.price)}</div>
-                        <a class="apartment-contact-btn" href="/contacts">
-                            Связаться с нами
-                        </a>
+
+                        <hr>
+
+                        <h2 class="sidebar-title">Характеристики</h2>
+                        <div class="sidebar-details">
+                            <div class="sidebar-detail"><span>Комнаты</span><strong>${esc(a.count_rooms ?? '—')}</strong></div>
+                            <div class="sidebar-detail"><span>Площадь</span><strong>${esc(a.square != null ? `${a.square} м²` : '—')}</strong></div>
+                            <div class="sidebar-detail"><span>Этаж</span><strong>${esc(a.floor ?? '—')}</strong></div>
+                            <div class="sidebar-detail"><span>Ремонт</span><strong>${esc(a.repair || '—')}</strong></div>
+                        </div>
+
+                        <div class="sidebar-description">
+                            <h2 class="sidebar-title">Описание</h2>
+                            <p class="apartment-description">
+                                ${esc(a.description || 'Описание не добавлено.')}
+                            </p>
+                        </div>
+
+                        <div class="apartment-actions">
+                            <a class="apartment-contact-btn" href="/contacts">Связаться с нами</a>
+                            <a class="apartment-secondary-btn" href="/catalog">Вернуться в каталог</a>
+                        </div>
                     </aside>
                 </section>
             `;
 
             document.title = `${a.address || 'Квартира'} | VeyraMind`;
+
+            const main = document.getElementById('gallery_main');
+            const thumbs = document.getElementById('gallery_thumbnails');
+
+            function showImage(index) {
+                if (!images.length) return;
+
+                active = (index + images.length) % images.length;
+
+                const image = document.getElementById('gallery_active');
+                if (image) {
+                    image.src = imageUrl(images[active].img);
+                    image.alt = `${a.address || 'Квартира'}, фото ${active + 1}`;ы
+                }
+
+                const counter = document.getElementById('gallery_counter');
+                if (counter) counter.textContent = `${active + 1} / ${images.length}`;
+
+                thumbs?.querySelectorAll('.gallery-thumb').forEach((thumb, n) => {
+                    const selected = n === active;
+                    thumb.classList.toggle('active', selected);
+                    thumb.setAttribute('aria-pressed', String(selected));
+                });
+
+                thumbs?.querySelector('.gallery-thumb.active')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            }
+
+            thumbs?.addEventListener('click', e => {
+                const thumb = e.target.closest('.gallery-thumb');
+                if (thumb) showImage(Number(thumb.dataset.index));
+            });
+
+            main?.querySelector('.gallery-prev')
+                ?.addEventListener('click', () => showImage(active - 1));
+
+            main?.querySelector('.gallery-next')
+                ?.addEventListener('click', () => showImage(active + 1));
+
+            main?.addEventListener('keydown', e => {
+                if (e.key === 'ArrowLeft') showImage(active - 1);
+                if (e.key === 'ArrowRight') showImage(active + 1);
+            });
         } catch (e) {
-            console.error(e);
+            console.error('Ошибка загрузки квартиры:', e);
             root.innerHTML = `
                 <div class="apartment-error">
                     <h2>Не удалось загрузить объявление</h2>
                     <p>${esc(e.message)}</p>
                     <a href="/catalog">Вернуться в каталог</a>
-                </div>`;
+                </div>
+            `;
         }
     }
 

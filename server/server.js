@@ -95,14 +95,28 @@ async function main(){
             );
             const role = await pool.query(
                 'SELECT id FROM roles WHERE name = $1',
-                ['пользователь']
+                ['user']
             );
             const roleId = role.rows[0].id;
+            console.log(roleId)
+
             const status = await pool.query(
                 "select id from statuses where name=$1",
                 ['active']
             )
             const statusId = status.rows[0].id
+
+            if (!role.rows.length) {
+                return res.status(500).json({
+                    message: 'Роль "пользователь" не найдена'
+                });
+            }
+
+            if (!status.rows.length) {
+                return res.status(500).json({
+                    message: 'Статус "active" не найден'
+                });
+            }
             if (result.rowCount > 0){
                 return res.status(400).json({message: "пользователь с такими данными уже существует"})
             }
@@ -122,7 +136,7 @@ async function main(){
             });
         } catch(e){
             console.error('Ошибка регистрации:', e);
-            return res.status(500).json({message: "server error"})
+            return res.status(500).json({message: e.message})
         }
     })
 
@@ -356,21 +370,21 @@ async function main(){
         const ownerId = req.user.userId;
         try{
             const data = JSON.parse(req.body.data);
+            const { address, count_rooms, square, floor, price, repair_id, description } = data;
             await pool.query('BEGIN');
             const apartmentResult = await pool.query(
                 `INSERT INTO apartments (address, count_rooms, square, floor, price, repair_id, description, user_id)
                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-                [ data.address.trim(), Number(data.count_rooms), Number(data.square), Number(data.floor), Number(data.price),
-                    data.repair_id ? Number(data.repair_id) : null, data.description?.trim() || null, ownerId]
+                [ address.trim(), Number(count_rooms), Number(square), Number(floor), Number(price),
+                    repair_id ? Number(repair_id) : null, description?.trim() || null, ownerId]
             );
 
             const apartmentId = apartmentResult.rows[0].id;
-            const files = req.files || [];
 
-            for (const file of files) {
+
+            for (const file of req.files || []) {
                 await pool.query(
-                    `INSERT INTO apartments_images (img, apartments_id)
-                    VALUES ($1, $2)`,
+                    `INSERT INTO apartments_images (img, apartments_id) VALUES ($1, $2)`,
                     [file.filename, apartmentId]
                 );
             }

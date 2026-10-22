@@ -1,14 +1,14 @@
 create table roles(
 	id serial primary key,
 	name varchar(50) not null
-)
-insert into roles (name) values('user'),('admin')
+);
+insert into roles (name) values('user'),('admin');
 
 create table statuses(
 	id serial primary key,
 	name varchar not null
-)
-insert into statuses(name) values ('active'), ('ban')
+);
+insert into statuses(name) values ('active'), ('ban');
 
 
 CREATE TABLE users (
@@ -18,9 +18,10 @@ CREATE TABLE users (
     first_name VARCHAR(100) NOT NULL,
     sur_name VARCHAR(100) NOT NULL,
     hash_password VARCHAR(255) NOT NULL,
-    role_id INTEGER references roles(id) on delete cascade on update cascade
+    avatar_file varchar,
+    role_id INTEGER references roles(id) on delete cascade on update cascade,
     status_id INTEGER references statuses(id) on delete cascade on update cascade
-)
+);
 
 create table repair_categories(
 	id serial primary key,
@@ -36,11 +37,20 @@ create table apartments(
     price decimal(15,2) check (price > 0),
     repair_id int references repair_categories(id) on delete set null on update cascade,
     description varchar,
-    user_id INTEGER references user(id) on delete cascade on update cascade
+    user_id INTEGER references users(id) on delete cascade on update cascade
 );
 
 create table apartments_images(
 	id serial primary key,
 	img varchar not null,
 	apartments_id int references apartments(id) on delete set null on update cascade
-)
+);
+
+INSERT INTO public.repair_categories ("name")
+	VALUES ('без ремонта');
+INSERT INTO public.repair_categories ("name")
+	VALUES ('косметический');
+INSERT INTO public.repair_categories ("name")
+	VALUES ('дизайнерский');
+INSERT INTO public.repair_categories ("name")
+	VALUES ('предчистовой');

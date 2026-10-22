@@ -27,42 +27,54 @@ const form = document.getElementById('add_apartment_form');
 
 form.addEventListener('submit', async(event)=>{
     event.preventDefault();
-    await SaveRoute('/apartment/create', 'POST')
+    await SaveRoute()
 })
 
-async function SaveRoute(url, method) {
-    const formData = new FormData(form);
-    formData.append('folder', 'apartments'); 
-    const files = formData.getAll('images');
-    formData.delete('images');
-    const data = Object.fromEntries(formData.entries());
-    files.forEach(file => {
+
+async function SaveRoute() {
+    const data = {
+        address: document.getElementById('apartment_address').value.trim(),
+        count_rooms: document.getElementById('apartment_rooms').value,
+        square: document.getElementById('apartment_square').value,
+        floor: document.getElementById('apartment_floor').value,
+        price: document.getElementById('apartment_price').value,
+        repair_id: document.querySelector('#select_repair select')?.value || null,
+        description: document.getElementById('apartment_description').value.trim(),
+    };
+
+    const fd = new FormData();
+    fd.append('folder', 'apartments');
+    fd.append('data', JSON.stringify(data));
+    // Берём файлы из массива загрузчика, а не из input.files
+    selectedImages.forEach(file => {
         if (file instanceof File && file.size > 0) {
-            formData.append('images', file);
+            fd.append('images', file);
         }
     });
-    formData.append('data', JSON.stringify(data));
 
+    console.log('Отправляемые фотографии:', fd.getAll('images'));
     try {
-        const res = await fetch(url, {
-            method,
+        const res = await fetch('/apartment/create', {
+            method: 'POST',
             credentials: 'include',
-            body: formData
+            body: fd,
         });
-        const message = await res.json();
+        const result = await res.json();
         if (!res.ok) {
-            throw new Error(message.message || 'Не удалось создать объявление');
+            throw new Error(result.message || 'Не удалось создать объявление');
         }
-        alert(message.message);
+        alert(result.message || 'Объявление создано');
         form.reset();
-        const modalElement = document.getElementById('add_apartment_modal');
-        const modal = bootstrap.Modal.getInstance(modalElement);
-        if (modal) {
-            modal.hide();
-        }
-        loadApartments()
-    } catch (error) {
-        alert(error.message);
+        selectedImages = [];
+        renderImages();
+        bootstrap.Modal.getInstance(
+            document.getElementById('add_apartment_modal')
+        )?.hide();
+        await loadApartments();
+        await getStats();
+    } catch (err) {
+        console.error('Ошибка создания объявления:', err);
+        alert(err.message);
     }
 }
 

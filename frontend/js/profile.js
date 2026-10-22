@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         profile.sur_name.value = userData.sur_name;
         profile.email.value = userData.email;
         profile.tel.value = userData.tel;
-        avatar_a.src = `/uploadFiles/userAvatar/${userData.avatar_file}`;
+        avatar_a.src = userData.avatar_file ? `/uploadFiles/userAvatar/${userData.avatar_file}` : '/assets/default_avatar.webp';
     } catch(e){
         console.log(e.message)
         alert(e.message)
