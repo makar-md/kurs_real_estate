@@ -1,3 +1,5 @@
+let a;
+
 (async () => {
     const root = document.getElementById('apartment_view');
     if (!root) return;
@@ -27,7 +29,7 @@
                     : 'Не удалось загрузить объявление');
             }
 
-            const a = await res.json();
+            a = await res.json();
             const images = (a.images || []).filter(i => i?.img);
             let active = 0;
 
@@ -114,7 +116,7 @@
                 const image = document.getElementById('gallery_active');
                 if (image) {
                     image.src = imageUrl(images[active].img);
-                    image.alt = `${a.address || 'Квартира'}, фото ${active + 1}`;ы
+                    image.alt = `${a.address || 'Квартира'}, фото ${active + 1}`;
                 }
 
                 const counter = document.getElementById('gallery_counter');
@@ -145,6 +147,9 @@
                 if (e.key === 'ArrowLeft') showImage(active - 1);
                 if (e.key === 'ArrowRight') showImage(active + 1);
             });
+
+            loadRepairs();
+            loadSimilar();
         } catch (e) {
             console.error('Ошибка загрузки квартиры:', e);
             root.innerHTML = `
@@ -156,16 +161,23 @@
             `;
         }
     }
+
+    load();
 })();
 
-const similar = document.getElementById("similar");
-const money = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const similar = document.getElementById('similar');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const money = n => n != null && n !== '' && Number.isFinite(Number(n))
+    ? new Intl.NumberFormat('ru-RU').format(Number(n)) + ' ₽'
+    : 'Цена не указана';
+
 async function loadRepairs() {
     try {
         const r = await fetch('/apartment/getRepair');
+        if (!r.ok) return;
         const list = await r.json();
         const sel = document.getElementById('filter_repair');
+        if (!sel) return;
         list.forEach(item => {
             const o = document.createElement('option');
             o.value = item.id;
@@ -176,25 +188,20 @@ async function loadRepairs() {
 }
 
 async function loadSimilar() {
+    if (!similar || !a) return;
     similar.innerHTML = '<div class="catalog-empty">Загрузка…</div>';
     try {
-        const id = Number(location.pathname.split('/').filter(Boolean).pop());
-        const res_1 = await fetch(`/catalog/apartment/${id}/public`);
-        const a = await res_1.json();
-        console.log(`/similar/${a.count_rooms}/${a.square}/${a.floor}/${a.repair}/${a.id}`)
-        const res = await fetch(`/similar/${a.count_rooms}/${a.square}/${a.floor}/${a.repair}/${a.id}` );
-        if (!res.ok) {
-            console.error('Ошибка рекомендаций:', res.status);
-        }
+        const res = await fetch(`/similar/${a.count_rooms}/${a.square}/${a.floor}/${encodeURIComponent(a.repair ?? '')}/${a.id}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const list = await res.json();
-        if (!list.length) {
+        if (!Array.isArray(list) || !list.length) {
             similar.innerHTML = '<div class="catalog-empty">Ничего не найдено.</div>';
             return;
         }
         similar.innerHTML = list.map(ap => `
             <article class="catalog-card">
                 <div class="catalog-card-image">
-                    ${a.cover
+                    ${ap.cover
                         ? `<img src="/uploadFiles/apartments/${encodeURIComponent(ap.cover)}" alt="${esc(ap.address)}" loading="lazy">`
                         : `<div class="catalog-card-noimg">Нет фото</div>`}
                 </div>
@@ -215,6 +222,3 @@ async function loadSimilar() {
         similar.innerHTML = `<div class="catalog-empty text-danger">server ${esc(e.message)}</div>`;
     }
 }
-
-// loadRepairs();
-// loadSimilar();
