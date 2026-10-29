@@ -74,30 +74,91 @@ let a;
                             </div>
                         ` : ''}
                     </div>
-
                     <aside class="apartment-sidebar card">
-                        <div class="price-label">Стоимость объекта</div>
-                        <div class="apartment-price">${money(a.price)}</div>
-
-                        <hr>
-
-                        <h2 class="sidebar-title">Характеристики</h2>
-                        <div class="sidebar-details">
-                            <div class="sidebar-detail"><span>Комнаты</span><strong>${esc(a.count_rooms ?? '—')}</strong></div>
-                            <div class="sidebar-detail"><span>Площадь</span><strong>${esc(a.square != null ? `${a.square} м²` : '—')}</strong></div>
-                            <div class="sidebar-detail"><span>Этаж</span><strong>${esc(a.floor ?? '—')}</strong></div>
-                            <div class="sidebar-detail"><span>Ремонт</span><strong>${esc(a.repair || '—')}</strong></div>
+                        <div class="sidebar-price-block">
+                            <div class="apartment-price">${money(a.price)}</div>
                         </div>
+                        <div class="sidebar-section">
+                            <div class="sidebar-features">
+                                <div class="sidebar-feature">
+                                    <div class="feature-icon">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                            <path d="M3 12h18M8 12v7M16 12v7"/>
+                                        </svg>
+                                    </div>
 
+                                    <div class="feature-info">
+                                        <span>Количество комнат</span>
+                                        <strong>${esc(a.count_rooms ?? '—')}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="sidebar-feature">
+                                    <div class="feature-icon">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="4" y="4" width="16" height="16" rx="2"/>
+                                            <path d="M9 4v5H4M15 20v-5h5M9 9l-5-5M15 15l5 5"/>
+                                        </svg>
+                                    </div>
+                                    <div class="feature-info">
+                                        <span>Общая площадь</span>
+                                        <strong>${esc(a.square != null ? `${a.square} м²` : '—')}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="sidebar-feature">
+                                    <div class="feature-icon">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M4 21V4h16v17M4 9h16M4 15h16"/>
+                                            <path d="M8 6h.01M12 6h.01M16 6h.01"/>
+                                        </svg>
+                                    </div>
+                                    <div class="feature-info">
+                                        <span>Этаж</span>
+                                        <strong>${esc(a.floor ?? '—')}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="sidebar-feature">
+                                    <div class="feature-icon">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M4 20V5h16v15M4 10h16"/>
+                                            <path d="M8 5v5M16 5v5M8 15h3M8 18h3"/>
+                                        </svg>
+                                    </div>
+
+                                    <div class="feature-info">
+                                        <span>Состояние</span>
+                                        <strong>${esc(a.repair || 'Не указано')}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         <div class="sidebar-description">
-                            <h2 class="sidebar-title">Описание</h2>
+                            <div class="sidebar-section-heading">
+                                <h2 class="sidebar-title">Об объекте</h2>
+                                <span class="sidebar-section-icon">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M7 3h10l4 4v14H3V3h4z"/>
+                                        <path d="M7 3v5h10V3M7 13h10M7 17h7"/>
+                                    </svg>
+                                </span>
+                            </div>
                             <p class="apartment-description">
-                                ${esc(a.description || 'Описание не добавлено.')}
+                                ${esc(a.description || 'Описание объекта пока не добавлено.')}
                             </p>
                         </div>
-
                         <div class="apartment-actions">
-                            <a class="apartment-contact-btn" href="/contacts">Связаться с нами</a>
+                            <a class="apartment-contact-btn" href="/contacts">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>
+                                </svg>
+                                Связаться с нами
+                                <svg class="contact-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5 12h14M13 6l6 6-6 6"/>
+                                </svg>
+                            </a>
                         </div>
                     </aside>
                 </section>

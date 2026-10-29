@@ -157,7 +157,7 @@
     display: block;
     width: 100%;
     min-width: 0;
-    padding: 28px;
+    padding: 12px;
     border: 1px solid #e9ebef;
     border-radius: 20px;
     background: #fff;
@@ -430,5 +430,452 @@
 
     .footer-inner {
         width: calc(100% - 28px);
+    }
+}
+apartment-sidebar {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+
+    border: 1px solid #e9ebef;
+    border-radius: 20px;
+    background: #fff;
+
+    box-shadow: 0 8px 30px rgba(32, 35, 43, 0.045);
+
+    box-sizing: border-box;
+}
+
+/* Все SVG-иконки */
+
+.apartment-sidebar svg {
+    width: 20px;
+    height: 20px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    flex-shrink: 0;
+}
+
+/* Цена */
+
+.sidebar-price-block {
+    padding: 12px 12px 12px;
+    border-bottom: 1px solid #eceef2;
+}
+
+.sidebar-price-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.sidebar-price-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #777e8b;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.sidebar-price-label svg {
+    width: 17px;
+    height: 17px;
+}
+
+.sidebar-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 6px 9px;
+    border: 1px solid #e9ebef;
+    border-radius: 20px;
+
+    background: #fff;
+    color: #737a87;
+
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #7b9b84;
+}
+
+.apartment-price {
+    margin-top: 18px;
+
+    color: #252832;
+    font-size: clamp(26px, 2.3vw, 34px);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -1.1px;
+
+    overflow-wrap: anywhere;
+}
+
+.sidebar-price-caption {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    margin-top: 13px;
+
+    color: #858b97;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.sidebar-price-caption svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+}
+
+/* Секции карточки */
+
+.sidebar-section {
+    padding: 24px 26px 22px;
+}
+
+.sidebar-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 19px;
+}
+
+.sidebar-title {
+    margin: 0;
+
+    color: #252832;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+}
+
+.sidebar-section-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+
+    border: 1px solid #eceef2;
+    border-radius: 10px;
+
+    background: #f8f9fb;
+    color: #555d6b;
+}
+
+.sidebar-section-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* Характеристики */
+
+.sidebar-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.sidebar-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    min-width: 0;
+    min-height: 78px;
+    padding: 13px 11px;
+
+    border: 1px solid #eceef2;
+    border-radius: 12px;
+
+    background: #fff;
+
+    box-sizing: border-box;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.sidebar-feature:hover {
+    border-color: #dfe2e8;
+    background: #fafbfc;
+    transform: translateY(-2px);
+}
+
+.feature-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+
+    flex: 0 0 34px;
+    place-items: center;
+
+    border-radius: 10px;
+    background: #f2f4f7;
+    color: #454b57;
+}
+
+.feature-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.feature-info {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.feature-info span {
+    color: #858b97;
+    font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.feature-info strong {
+    color: #252832;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* Описание */
+
+.sidebar-description {
+    margin: 0 26px;
+    padding: 22px 0;
+
+    border-top: 1px solid #eceef2;
+}
+
+.sidebar-description .sidebar-section-heading {
+    margin-bottom: 12px;
+}
+
+.sidebar-description .sidebar-section-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.apartment-description {
+    display: -webkit-box;
+    margin: 0;
+
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+
+    color: #737a87;
+    font-size: 12px;
+    line-height: 1.8;
+
+    overflow-wrap: anywhere;
+}
+
+/* Кнопка связи */
+
+.apartment-actions {
+    display: grid;
+    gap: 13px;
+
+    margin: 0;
+    padding: 20px 26px 24px;
+
+    border-top: 1px solid #eceef2;
+    background: #fafbfc;
+}
+
+.apartment-contact-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: 100%;
+    min-height: 50px;
+    margin: 0;
+    padding: 13px 16px;
+
+    border: 1px solid #252832;
+    border-radius: 11px;
+
+    background: #252832;
+    color: #fff;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+
+    box-sizing: border-box;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.apartment-contact-btn > svg {
+    width: 18px;
+    height: 18px;
+}
+
+.apartment-contact-btn .contact-arrow {
+    width: 17px;
+    height: 17px;
+    margin-left: auto;
+
+    transition: transform 0.2s ease;
+}
+
+.apartment-contact-btn:hover {
+    background: #414653;
+    color: #fff;
+
+    box-shadow: 0 5px 14px rgba(37, 40, 50, 0.12);
+    transform: translateY(-1px);
+}
+
+.apartment-contact-btn:hover .contact-arrow {
+    transform: translateX(3px);
+}
+
+.sidebar-contact-note {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7px;
+
+    color: #858b97;
+    font-size: 10px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.sidebar-contact-note svg {
+    width: 15px;
+    height: 15px;
+    margin-top: 1px;
+}
+
+/* Планшеты */
+
+@media (max-width: 900px) {
+    .apartment-sidebar {
+        border-radius: 18px;
+    }
+
+    .sidebar-price-block,
+    .sidebar-section {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+
+    .sidebar-description {
+        margin-right: 24px;
+        margin-left: 24px;
+    }
+
+    .apartment-actions {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+
+    .sidebar-features {
+        gap: 12px;
+    }
+}
+
+/* Телефоны */
+
+@media (max-width: 560px) {
+    .apartment-sidebar {
+        border-radius: 16px;
+    }
+
+    .sidebar-price-block {
+        padding: 22px 20px;
+    }
+
+    .apartment-price {
+        margin-top: 15px;
+        font-size: 28px;
+        letter-spacing: -0.8px;
+    }
+
+    .sidebar-section {
+        padding: 21px 20px;
+    }
+
+    .sidebar-section-heading {
+        margin-bottom: 15px;
+    }
+
+    .sidebar-features {
+        gap: 9px;
+    }
+
+    .sidebar-feature {
+        min-height: 76px;
+        gap: 8px;
+        padding: 11px 9px;
+    }
+
+    .feature-icon {
+        width: 30px;
+        height: 30px;
+        flex-basis: 30px;
+        border-radius: 9px;
+    }
+
+    .feature-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .feature-info span {
+        font-size: 10px;
+    }
+
+    .feature-info strong {
+        font-size: 12px;
+    }
+
+    .sidebar-description {
+        margin: 0 20px;
+        padding: 20px 0;
+    }
+
+    .apartment-actions {
+        padding: 18px 20px 21px;
     }
 }
