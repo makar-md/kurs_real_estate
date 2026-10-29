@@ -37,7 +37,8 @@ create table apartments(
     price decimal(15,2) check (price > 0),
     repair_id int references repair_categories(id) on delete set null on update cascade,
     description varchar,
-    user_id INTEGER references users(id) on delete cascade on update cascade
+    user_id INTEGER references users(id) on delete cascade on update cascade,
+    isRent boolean not null
 );
 
 create table apartments_images(
@@ -54,3 +55,18 @@ INSERT INTO public.repair_categories ("name")
 	VALUES ('дизайнерский');
 INSERT INTO public.repair_categories ("name")
 	VALUES ('предчистовой');
+
+create table order_statuses(
+	id serial primary key,
+	name varchar(20)
+)
+
+create table orders(
+	id serial primary key,
+	user_id int references users(id) on delete cascade on update cascade,
+	status_id int references order_statuses(id) on delete cascade on update cascade,
+	apartment_id int references apartments(id) on delete cascade on update cascade,
+	description text
+)
+
+insert into order_statuses (name) values ('new'), ('Confirmed'), ('Completed'), ('Canceled')
