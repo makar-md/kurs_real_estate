@@ -66,7 +66,7 @@ async function main(){
         res.sendFile(path.join(ROOT, 'admin', 'admin_users.html'));
     });
     app.get('/admin/requests', auth, isAdmin, (req, res) => {
-        res.sendFile(path.join(ROOT, 'admin', 'admin_requests.html'));
+        res.sendFile(path.join(ROOT, 'admin', 'admin_orders.html'));
     });
     app.get('/admin/products', auth, isAdmin, (req, res) => {
         res.sendFile(path.join(ROOT, 'admin', 'admin_products.html'));
@@ -98,7 +98,6 @@ async function main(){
                 ['user']
             );
             const roleId = role.rows[0].id;
-            console.log(roleId)
 
             const status = await pool.query(
                 "select id from statuses where name=$1",
@@ -277,6 +276,19 @@ async function main(){
             return res.status(500).json({message: "Ошибка сервера при обновлении данных."});
         }
     })
+    app.get('/user/orders', auth, async(req,res)=>{
+        const id = req.user.userId;
+        try {
+            const data = await pool.query(`
+                select o.id, (select name from order_statuses where id = o.status_id) as status_name, o.description, o.created_at, o.apartment_id  from orders o
+                where o.user_id = $1`, [id])
+            return res.status(200).json(data.rows)    
+        } catch (error) {
+            return res.status(500).json({message: error.message })
+        }
+    })
+
+
 
     //========== Админка пользователи ==========//
     app.get('/admin/getStats', auth, isAdmin, async(req, res) =>{
@@ -600,9 +612,149 @@ async function main(){
             )
             return res.status(200).json({message: "ваша заявка принята"})
         } catch(e){
-            res.status(500).json({message: e.getMessage})
+           return res.status(500).json({message: e.getMessage})
         }
     })
+
+    // Статистика заявок
+    app.get('/admin/orders/stats', auth, isAdmin, async (req, res) => {
+        try {
+            const result = await pool.query(`
+                SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE os.name = 'new')::int AS pending, COUNT(*) FILTER (WHERE os.name = 'Completed')::int AS completed
+                FROM orders o JOIN order_statuses os ON os.id = o.status_id `);
+            res.json(result.rows[0]);
+        } catch (error) {
+            console.error('Ошибка статистики заявок:', error);
+            res.status(500).json({ message: 'Не удалось загрузить статистику' });
+        }
+    });
+    
+    // Список заявок с фильтрами
+    app.get('/admin/orders', auth, isAdmin, async (req, res) => {
+        try {
+            const { user_id, date_from, date_to, status } = req.query;
+            const where = [];
+            const params = [];
+
+            if (user_id) {
+                if (!/^\d+$/.test(user_id) || Number(user_id) < 1) {
+                    return res.status(400).json({ message: 'Некорректный ID пользователя' });
+                }
+
+                params.push(Number(user_id));
+                where.push(`o.user_id = $${params.length}`);
+            }
+
+            if (date_from) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(date_from) ||
+                    Number.isNaN(Date.parse(date_from))) {
+                    return res.status(400).json({ message: 'Некорректная дата начала' });
+                }
+
+                params.push(date_from);
+                where.push(`o.created_at >= $${params.length}::date`);
+            }
+
+            if (date_to) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(date_to) ||
+                    Number.isNaN(Date.parse(date_to))) {
+                    return res.status(400).json({ message: 'Некорректная дата окончания' });
+                }
+
+                params.push(date_to);
+                where.push(`o.created_at < ($${params.length}::date + INTERVAL '1 day')`);
+            }
+
+            if (date_from && date_to && date_from > date_to) {
+                return res.status(400).json({
+                    message: 'Дата начала не может быть позже даты окончания'
+                });
+            }
+
+            if (status) {
+                params.push(status);
+                where.push(`os.name = $${params.length}`);
+            }
+
+            const result = await pool.query(`
+                SELECT o.id, o.user_id, o.apartment_id, o.description, o.created_at, os.name AS status_name, u.first_name,
+                    u.sur_name, a.address AS apartment_address FROM orders o
+                JOIN users u ON u.id = o.user_id
+                JOIN order_statuses os ON os.id = o.status_id
+                LEFT JOIN apartments a ON a.id = o.apartment_id
+                ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+                ORDER BY o.created_at DESC, o.id DESC
+            `, params);
+
+            res.json(result.rows);
+        } catch (error) {
+            console.error('Ошибка получения заявок:', error);
+            res.status(500).json({ message: 'Не удалось загрузить заявки' });
+        }
+    });
+
+
+    // Подробная информация о заявке
+    app.get('/admin/orders/:id', auth, isAdmin, async (req, res) => {
+        try {
+            const id = Number(req.params.id);
+
+            if (!Number.isInteger(id) || id < 1) {
+                return res.status(400).json({ message: 'Некорректный ID заявки' });
+            }
+
+            const result = await pool.query(`
+                SELECT o.id, o.user_id, o.apartment_id, o.description, o.created_at, os.name AS status_name,
+                    u.first_name, u.sur_name, u.email, u.tel, a.address AS apartment_address FROM orders o
+                JOIN users u ON u.id = o.user_id
+                JOIN order_statuses os ON os.id = o.status_id
+                LEFT JOIN apartments a ON a.id = o.apartment_id
+                WHERE o.id = $1
+            `, [id]);
+
+            if (!result.rows.length) {
+                return res.status(404).json({ message: 'Заявка не найдена' });
+            }
+
+            res.json(result.rows[0]);
+        } catch (error) {
+            console.error('Ошибка получения заявки:', error);
+            res.status(500).json({ message: 'Не удалось загрузить заявку' });
+        }
+    });
+
+
+    // Изменение статуса заявки
+    app.patch('/admin/orders/:id/status', auth, isAdmin, async (req, res) => {
+        try {
+            const id = Number(req.params.id);
+            const { status } = req.body;
+
+            const allowedStatuses = ['new', 'Confirmed', 'Completed', 'Canceled'];
+
+            if (!Number.isInteger(id) || id < 1) {
+                return res.status(400).json({ message: 'Некорректный ID заявки' });
+            }
+
+            if (!allowedStatuses.includes(status)) {
+                return res.status(400).json({ message: 'Некорректный статус' });
+            }
+
+            const result = await pool.query(`
+                UPDATE orders SET status_id = ( SELECT id FROM order_statuses WHERE name = $1 )
+                WHERE id = $2 RETURNING id
+            `, [status, id]);
+
+            if (!result.rowCount) {
+                return res.status(404).json({ message: 'Заявка не найдена' });
+            }
+
+            res.json({ message: 'Статус обновлён' });
+        } catch (error) {
+            console.error('Ошибка изменения статуса:', error);
+            res.status(500).json({ message: 'Не удалось изменить статус' });
+        }
+    });
 
 
 

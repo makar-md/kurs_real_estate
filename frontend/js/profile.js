@@ -195,3 +195,110 @@ profile.addEventListener("submit", async (e) => {
         profileMessage.textContent = e.message;
     }
 });
+
+async function loadUserOrders() {
+    const container = document.getElementById('orders-container');
+    const emptyBlock = document.getElementById('orders-empty');
+    const loader = document.getElementById('orders-loader');
+
+    if (!container) return;
+
+    try {
+        const res = await fetch('/user/orders', {
+            credentials: 'include'
+        });
+        const orders = await res.json();
+        console.log(orders)
+        if (!res.ok) {
+            throw new Error(orders.message || 'Не удалось загрузить заявки');
+        }
+        loader.classList.add('d-none');
+        if (!orders || orders.length === 0) {
+            emptyBlock.classList.remove('d-none');
+            return;
+        }
+        console.log(orders)
+        orders.forEach(order => {
+            const card = createOrderCard(order);
+            container.appendChild(card);
+        });
+    } catch (error) {
+        loader.classList.add('d-none');
+        console.error('Ошибка загрузки заявок:', error);
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-danger mb-0">${error.message}</div>
+            </div>
+        `;
+    }
+}
+
+function createOrderCard(order) {
+    const col = document.createElement('div');
+    col.className = 'col-md-6 col-lg-4';
+    const formattedDate = formatDate(order.created_at);
+    const statusName = order.status_name || 'Обработка';
+    const statusClass = getStatusClass(order.status_name);
+
+    const description = order.description ? escapeHtml(order.description): 'Без комментария';
+
+    col.innerHTML = `
+        <div class="order-card card border-0 shadow-sm h-100" role="button" tabindex="0" data-id="${order.apartment_id}">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge ${statusClass} rounded-pill px-3 py-2">${statusName}</span>
+                    <span class="text-secondary small">#${order.id}</span>
+                </div>
+
+                <p class="order-desc text-dark mb-4">${description}</p>
+
+                <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                    <span class="text-secondary small">${formattedDate}</span>
+                    <span class="order-link small fw-semibold">К объявлению →</span>
+                </div>
+            </div>
+        </div>
+    `;
+    const cardEl = col.querySelector('.order-card');
+    const goToApartment = () => {
+        if (order.apartment_id) {
+            window.location.href = `/apartment/view/${order.apartment_id}`;
+        }
+    };
+    cardEl.addEventListener('click', goToApartment);
+    cardEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            goToApartment();
+        }
+    });
+    return col;
+}
+
+function formatDate(isoString) {
+    if (!isoString) return '—';
+    const date = new Date(isoString);
+    return date.toLocaleDateString('ru-RU', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+    });
+}
+
+function getStatusClass(status) {
+    const map = {
+        'new': 'bg-primary-subtle text-primary-emphasis',
+        'Confirmed': 'bg-warning-subtle text-warning-emphasis',
+        'Completed': 'bg-success-subtle text-success-emphasis',
+        'Canceled': 'bg-secondary-subtle text-secondary-emphasis'
+    };
+    return map[status] || 'bg-light text-dark';
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+document.addEventListener('DOMContentLoaded', loadUserOrders);

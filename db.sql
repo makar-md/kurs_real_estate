@@ -67,6 +67,7 @@ create table orders(
 	status_id int references order_statuses(id) on delete cascade on update cascade,
 	apartment_id int references apartments(id) on delete cascade on update cascade,
 	description text
+	created_at timestamp default now(),
 )
 
 insert into order_statuses (name) values ('new'), ('Confirmed'), ('Completed'), ('Canceled')
