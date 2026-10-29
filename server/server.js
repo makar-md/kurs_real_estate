@@ -370,13 +370,13 @@ async function main(){
         const ownerId = req.user.userId;
         try{
             const data = JSON.parse(req.body.data);
-            const { address, count_rooms, square, floor, price, repair_id, description } = data;
+            const { address, count_rooms, square, floor, price, repair_id, description, isRent } = data;
             await pool.query('BEGIN');
             const apartmentResult = await pool.query(
-                `INSERT INTO apartments (address, count_rooms, square, floor, price, repair_id, description, user_id)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+                `INSERT INTO apartments (address, count_rooms, square, floor, price, repair_id, description, user_id, isrent)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
                 [ address.trim(), Number(count_rooms), Number(square), Number(floor), Number(price),
-                    repair_id ? Number(repair_id) : null, description?.trim() || null, ownerId]
+                    repair_id ? Number(repair_id) : null, description?.trim() || null, ownerId, isRent]
             );
 
             const apartmentId = apartmentResult.rows[0].id;
@@ -420,10 +420,9 @@ async function main(){
     })
    app.get('/apartment/getData', auth, isAdmin, async(req, res) =>{
         const search = String(req.query.search || '').trim()
-        const status = String(req.query.status || '');
         try {
             const dataDb = await pool.query(
-                `SELECT id, address, count_rooms, square, floor, price,
+                `SELECT id, address, count_rooms, square, floor, price, isrent,
                  (select name from repair_categories where id = repair_id) as repair
                  FROM apartments a WHERE address ILIKE $1 ORDER BY id ASC`,
                 [`%${search}%`]
@@ -451,86 +450,98 @@ async function main(){
     //========== Каталог ==========//
     app.get('/apartment/getCatalog', async (req, res) => {
         const search = String(req.query.search || '').trim();
+
         const sortMap = {
             price_asc: 'a.price ASC',
             price_desc: 'a.price DESC',
             name: 'a.address ASC',
             date: 'a.id DESC'
         };
+
         const order = sortMap[req.query.sort] || 'a.id DESC';
         const where = [];
         const params = [];
 
         try {
+            // Поиск по адресу
             if (search) {
                 params.push(`%${search}%`);
                 where.push(`a.address ILIKE $${params.length}`);
             }
 
+            // Фильтр по типу объявления: аренда / продажа
+            const type = String(req.query.type || '');
+            if (type === 'rent') {
+                where.push('a.isrent = TRUE');
+            } else if (type === 'sale') {
+                where.push('a.isrent = FALSE');
+            } else if (type !== '') {
+                return res.status(400).json({
+                    message: 'Некорректный тип объявления'
+                });
+            }
+
+            // Фильтры по ремонту и количеству комнат
             for (const [key, column] of [
                 ['repair', 'a.repair_id'],
                 ['rooms', 'a.count_rooms']
             ]) {
                 if (req.query[key]) {
                     const value = Number(req.query[key]);
-                    if (!Number.isInteger(value) || value <= 0) {
-                        return res.status(400).json({ message: `Некорректный параметр ${key}` });
-                    }
                     params.push(value);
                     where.push(`${column} = $${params.length}`);
                 }
             }
 
+            // Фильтры по цене
             for (const [key, operator] of [
                 ['price_min', '>='],
                 ['price_max', '<=']
             ]) {
                 if (req.query[key] !== undefined && req.query[key] !== '') {
                     const value = Number(req.query[key]);
-                    if (!Number.isFinite(value) || value < 0) {
-                        return res.status(400).json({ message: `Некорректный параметр ${key}` });
-                    }
                     params.push(value);
                     where.push(`a.price ${operator} $${params.length}`);
                 }
             }
 
+            // Проверка диапазона цен
             if (
-                req.query.price_min !== undefined && req.query.price_min !== '' &&
-                req.query.price_max !== undefined && req.query.price_max !== '' &&
                 Number(req.query.price_min) > Number(req.query.price_max)
             ) {
-                return res.status(400).json({ message: 'Минимальная цена не может превышать максимальную' });
+                return res.status(400).json({
+                    message: 'Минимальная цена не может превышать максимальную'
+                });
             }
 
-            const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+            const whereSql = where.length? `WHERE ${where.join(' AND ')}`: '';
 
             const result = await pool.query(`
-                SELECT a.id, a.address, a.count_rooms, a.square, a.floor, a.price, a.repair_id, rc.name AS repair,
-                    (SELECT ai.img FROM apartments_images ai WHERE ai.apartments_id = a.id ORDER BY ai.id LIMIT 1) AS cover
-                FROM apartments a
-                LEFT JOIN repair_categories rc ON rc.id = a.repair_id
-                ${whereSql} ORDER BY ${order}
+                SELECT a.id, a.address, a.count_rooms, a.square, a.floor, a.price, a.repair_id, a.isrent, rc.name AS repair,
+                ( SELECT ai.img FROM apartments_images ai WHERE ai.apartments_id = a.id ORDER BY ai.id LIMIT 1 ) AS cover
+                FROM apartments a LEFT JOIN repair_categories rc ON rc.id = a.repair_id
+                ${whereSql}
+                ORDER BY ${order}
             `, params);
-
             return res.json(result.rows);
         } catch (e) {
             console.error('Ошибка получения объявлений:', e);
-            return res.status(500).json({ message: 'Не удалось получить объявления' });
+            return res.status(500).json({
+                message: 'Не удалось получить объявления'
+            });
         }
-    });
+        });
+
 
     app.get('/catalog/apartment/:id/public', async (req, res) => {
         try {
             const id = Number(req.params.id);
-
             if (!Number.isInteger(id) || id <= 0) {
                 return res.status(400).json({ message: 'Некорректный ID квартиры' });
             }
-
             const apartment = await pool.query(`
                 SELECT a.id, a.address, a.count_rooms, a.square, a.floor,
-                    a.price, a.repair_id, a.description, rc.name AS repair
+                    a.price, a.repair_id, a.description, rc.name AS repair, a.isrent
                 FROM apartments a
                 LEFT JOIN repair_categories rc ON rc.id = a.repair_id
                 WHERE a.id = $1
@@ -554,19 +565,20 @@ async function main(){
         }
     });
 
-    app.get("/similar/:count_rooms/:square/:floor/:repair/:id", async(req,res) => {
+    app.get("/similar/:count_rooms/:square/:floor/:repair/:id/:isrent", async(req,res) => {
         const count_rooms = Number(req.params.count_rooms);
         const square =  Number(req.params.square);
         const floor =  Number(req.params.floor);
         const repair = req.params.repair;
         const id = req.params.id
+        const isRent = req.params.isrent
         try {
             const result = await pool.query(`
                 SELECT a.id, a.address, a.count_rooms, a.square, a.floor, a.price, a.repair_id, rc.name AS repair,
                 (SELECT ai.img FROM apartments_images ai WHERE ai.apartments_id = a.id ORDER BY ai.id LIMIT 1) AS cover
                 FROM apartments a LEFT JOIN repair_categories rc ON rc.id = a.repair_id
-                where a.count_rooms = $1 AND a.square = $2  AND a.floor = $3 AND rc.name = $4 AND a.id != $5
-            `, [count_rooms, square, floor, repair, id]);
+                where a.count_rooms = $1 AND a.square = $2  AND a.floor = $3 AND rc.name = $4 AND a.id != $5 AND isrent = $6
+            `, [count_rooms, square, floor, repair, id, isRent]);
 
             return res.json(result.rows);
         } catch (e) {
@@ -582,7 +594,7 @@ async function main(){
             const id = Number(req.params.id);
 
             const apartmentResult = await pool.query(
-                `SELECT a.id, a.address, a.count_rooms, a.square, a.floor, a.price, a.repair_id, a.description
+                `SELECT a.id, a.address, a.count_rooms, a.square, a.floor, a.price, a.repair_id, a.description, a.isrent
                 FROM apartments a WHERE a.id = $1`,
                 [id]
             );
@@ -609,7 +621,7 @@ async function main(){
             const data = JSON.parse(req.body.data || '{}');
             const deletedImages = JSON.parse(req.body.deleted_images || '[]');
 
-            const { address, count_rooms, square, floor, price, repair_id, description } = data;
+            const { address, count_rooms, square, floor, price, repair_id, description, isRent } = data;
             await pool.query('BEGIN');
             transactionStarted = true;
 
@@ -625,9 +637,9 @@ async function main(){
             }
 
             await pool.query(
-                `UPDATE apartments SET address = $1, count_rooms = $2, square = $3, floor = $4, price = $5, repair_id = $6, description = $7 WHERE id = $8`,
+                `UPDATE apartments SET address = $1, count_rooms = $2, square = $3, floor = $4, price = $5, repair_id = $6, description = $7 isrent=$9 WHERE id = $8`,
                 [ address.trim(), Number(count_rooms), Number(square), Number(floor),
-                    Number(price), repair_id ? Number(repair_id) : null, description?.trim() || null, id ]
+                    Number(price), repair_id ? Number(repair_id) : null, description?.trim() || null, id , isRent]
             );
 
             if (deletedImages.length) {

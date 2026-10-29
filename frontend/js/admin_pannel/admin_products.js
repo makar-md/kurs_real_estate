@@ -40,12 +40,12 @@ async function SaveRoute() {
         price: document.getElementById('apartment_price').value,
         repair_id: document.querySelector('#select_repair select')?.value || null,
         description: document.getElementById('apartment_description').value.trim(),
+        isRent: document.getElementById('apartment_is_rent')?.checked ?? false
     };
 
     const fd = new FormData();
     fd.append('folder', 'apartments');
     fd.append('data', JSON.stringify(data));
-    // Берём файлы из массива загрузчика, а не из input.files
     selectedImages.forEach(file => {
         if (file instanceof File && file.size > 0) {
             fd.append('images', file);
@@ -136,7 +136,7 @@ function createapartmentRow(apartment) {
     td_icon.append(button);
     tr.append(td_icon);
 
-    for (const value of [ apartment.id, apartment.address, apartment.count_rooms, apartment.square, apartment.floor, apartment.price, apartment.repair ]) {
+    for (const value of [ apartment.id, apartment.address, apartment.isrent, apartment.count_rooms, apartment.square, apartment.floor, apartment.price, apartment.repair ]) {
         const td = document.createElement('td');
         td.textContent = value ?? '';
         tr.append(td);

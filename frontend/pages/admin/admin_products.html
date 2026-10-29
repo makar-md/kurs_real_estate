@@ -62,6 +62,7 @@
                             <th></th>
                             <th>ID</th>
                             <th>Адрес</th>
+                            <th>Аренда</th>
                             <th>Количество Комнат</th>
                             <th>Площадь</th>
                             <th>Этаж</th>
@@ -117,6 +118,11 @@
                             <label for="apartment_floor" class="form-label">Этаж</label>
                             <input type="number" class="form-control" id="apartment_floor" name="floor" min="1" step="1" placeholder="5" required>
                         </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-row align-items-center">
+                        <input type="checkbox" id="apartment_is_rent" name="isRent">
+                        <label for="apartment_is_rent" class="form-label">Сдавать в аренду</label>
                     </div>
 
                     <div class="mt-4">

@@ -551,11 +551,6 @@
             "name": "search",
             "in": "query",
             "type": "string"
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "type": "string"
           }
         ],
         "responses": {
@@ -600,6 +595,11 @@
           },
           {
             "name": "sort",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "type",
             "in": "query",
             "type": "string"
           },
@@ -654,7 +654,7 @@
         }
       }
     },
-    "/similar/{count_rooms}/{squere}/{floor}/{repair}": {
+    "/similar/{count_rooms}/{square}/{floor}/{repair}/{id}/{isrent}": {
       "get": {
         "description": "",
         "parameters": [
@@ -665,7 +665,7 @@
             "type": "string"
           },
           {
-            "name": "squere",
+            "name": "square",
             "in": "path",
             "required": true,
             "type": "string"
@@ -678,6 +678,18 @@
           },
           {
             "name": "repair",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "isrent",
             "in": "path",
             "required": true,
             "type": "string"

@@ -252,7 +252,7 @@ async function loadSimilar() {
     if (!similar || !a) return;
     similar.innerHTML = '<div class="catalog-empty">Загрузка…</div>';
     try {
-        const res = await fetch(`/similar/${a.count_rooms}/${a.square}/${a.floor}/${encodeURIComponent(a.repair ?? '')}/${a.id}`);
+        const res = await fetch(`/similar/${a.count_rooms}/${a.square}/${a.floor}/${encodeURIComponent(a.repair ?? '')}/${a.id}/${a.isrent}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const list = await res.json();
         if (!Array.isArray(list) || !list.length) {

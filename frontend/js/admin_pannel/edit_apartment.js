@@ -70,6 +70,7 @@
             document.getElementById('edit_floor').value = apartment.floor ?? '';
             document.getElementById('edit_price').value = apartment.price ?? '';
             document.getElementById('edit_description').value = apartment.description ?? '';
+            document.getElementById('apartment_is_rent').checked = apartment.isrent ?? false;
             repairSel.value = apartment.repair_id ?? '';
 
             titleId.textContent = `Редактирование квартиры #${apartment.id}`;
@@ -143,6 +144,7 @@
             price: document.getElementById('edit_price').value,
             repair_id: repairSel.value || null,
             description: document.getElementById('edit_description').value.trim(),
+            isRent: document.getElementById('apartment_is_rent')?.checked ?? false
         };
 
         const fd = new FormData();

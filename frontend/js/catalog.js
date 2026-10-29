@@ -56,7 +56,9 @@
                             ${a.repair ? ' · ' + esc(a.repair) : ''}
                         </p>
                         <div class="catalog-card-footer">
-                            <div class="catalog-card-price">${money(a.price)}</div>
+                            <div class="catalog-card-price">
+                                ${money(a.price)}${a.isrent ? ' / мес.' : ''}
+                            </div>
                             <a class="btn btn-dark" href="/apartment/view/${a.id}">Подробнее</a>
                         </div>
                     </div>
