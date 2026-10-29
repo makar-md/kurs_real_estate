@@ -138,6 +138,7 @@ function createapartmentRow(apartment) {
 
     for (const value of [ apartment.id, apartment.address, apartment.isrent, apartment.count_rooms, apartment.square, apartment.floor, apartment.price, apartment.repair ]) {
         const td = document.createElement('td');
+        td.classList = "flex-row justify-content-center text-center"
         td.textContent = value ?? '';
         tr.append(td);
     }

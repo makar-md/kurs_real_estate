@@ -588,8 +588,25 @@ async function main(){
     })
 
 
+    app.post('/order/:id', auth, async(req,res) =>{
+        const apart_id = Number(req.params.id);  
+        const user_id = req.user.userId
+        const {fio, comment} =  req.body;
+        try{
+            const result = pool.query(
+                `insert into orders (user_id, status_id, apartment_id, description) values($1,
+                (select id from order_statuses where name = 'new'), $2, $3)`,
+                [user_id, apart_id,comment ]
+            )
+            return res.status(200).json({message: "ваша заявка принята"})
+        } catch(e){
+            res.status(500).json({message: e.getMessage})
+        }
+    })
 
-    app.get('/apartment/:id', auth, isAdmin, async (req, res) => {
+
+
+    app.get('/apartment/:id', auth, isAdmin, async(req, res) => {
         try {
             const id = Number(req.params.id);
 

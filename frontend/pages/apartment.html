@@ -33,10 +33,7 @@
 
                 <div class="d-lg-none">
                     <div class="dropdown">
-                        <button class="btn capsule-btn dropdown-toggle"
-                                type="button"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false">
+                        <button class="btn capsule-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Меню
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
@@ -80,9 +77,36 @@
         </div>
     </footer>
 
+    <div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <h5 class="modal-title fw-semibold text-dark" id="contactModalLabel">Оставить заявку</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body px-4 py-4">
+                    <form id="contactForm">
+                        <div class="mb-3">
+                            <label for="contactFio" class="form-label small fw-medium text-secondary">ФИО</label>
+                            <input type="text" class="form-control bg-light border-0 py-2 px-3 rounded-3 shadow-none" id="contactFio" name="fio" placeholder="Иванов Иван Иванович" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactComment" class="form-label small fw-medium text-secondary">Комментарий</label>
+                            <textarea class="form-control bg-light border-0 py-2 px-3 rounded-3 shadow-none" id="contactComment" name="comment" rows="4" placeholder="Укажите удобное время для звонка или интересующий вопрос"></textarea>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-dark py-2 fw-semibold rounded-3" id="contactSubmitBtn">Отправить заявку</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/isAdmin.js"></script>
+    <script src="/js/order_modal.js"></script>
     <script src="/js/apartment.js" defer></script>
 </body>
 </html>
