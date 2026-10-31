@@ -1,4 +1,3 @@
-
 .apartment-main {
     width: min(1240px, calc(100% - 40px));
     margin: 36px auto 64px;
@@ -36,8 +35,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Основная сетка */
-
 .apartment-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr);
@@ -57,7 +54,7 @@
     justify-content: center;
     overflow: hidden;
     border-radius: 18px;
-    /* background: #f4f4f4; */
+
     box-shadow: 2px 2px 12px 0px rgba(13, 14, 39, 0.2); 
 }
 
@@ -151,8 +148,6 @@
     opacity: 1;
 }
 
-/* Единая боковая карточка */
-
 .apartment-sidebar {
     display: block;
     width: 100%;
@@ -222,8 +217,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Описание перед кнопками */
-
 .sidebar-description {
     margin-top: 22px;
     padding-top: 22px;
@@ -241,8 +234,6 @@
     line-height: 1.8;
     overflow-wrap: anywhere;
 }
-
-/* Кнопки */
 
 .apartment-actions {
     display: grid;
@@ -289,8 +280,6 @@
     background: #f6f7f9;
     color: #252832;
 }
-
-/* Ошибки и загрузка */
 
 .apartment-error {
     padding: 40px 24px;
@@ -346,8 +335,6 @@
     }
 }
 
-/* Подвал */
-
 .apartment-footer {
     border-top: 1px solid #e9ebef;
     background: #fff;
@@ -369,8 +356,6 @@
     font-weight: 700;
 }
 
-/* Планшеты */
-
 @media (max-width: 900px) {
     .apartment-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -385,8 +370,6 @@
         padding: 24px;
     }
 }
-
-/* Телефоны */
 
 @media (max-width: 560px) {
     .apartment-main {
@@ -449,8 +432,6 @@ apartment-sidebar {
     box-sizing: border-box;
 }
 
-/* Все SVG-иконки */
-
 .apartment-sidebar svg {
     width: 20px;
     height: 20px;
@@ -463,8 +444,6 @@ apartment-sidebar {
 
     flex-shrink: 0;
 }
-
-/* Цена */
 
 .sidebar-price-block {
     padding: 12px 12px 12px;
@@ -548,8 +527,6 @@ apartment-sidebar {
     margin-top: 1px;
 }
 
-/* Секции карточки */
-
 .sidebar-section {
     padding: 24px 26px 22px;
 }
@@ -589,8 +566,6 @@ apartment-sidebar {
     width: 17px;
     height: 17px;
 }
-
-/* Характеристики */
 
 .sidebar-features {
     display: grid;
@@ -668,8 +643,6 @@ apartment-sidebar {
     overflow-wrap: anywhere;
 }
 
-/* Описание */
-
 .sidebar-description {
     margin: 0 26px;
     padding: 22px 0;
@@ -700,8 +673,6 @@ apartment-sidebar {
 
     overflow-wrap: anywhere;
 }
-
-/* Кнопка связи */
 
 .apartment-actions {
     display: grid;
@@ -787,8 +758,6 @@ apartment-sidebar {
     margin-top: 1px;
 }
 
-/* Планшеты */
-
 @media (max-width: 900px) {
     .apartment-sidebar {
         border-radius: 18px;
@@ -814,8 +783,6 @@ apartment-sidebar {
         gap: 12px;
     }
 }
-
-/* Телефоны */
 
 @media (max-width: 560px) {
     .apartment-sidebar {

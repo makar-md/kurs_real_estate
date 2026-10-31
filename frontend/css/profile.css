@@ -118,7 +118,6 @@ body {
     }
 }
 
-/* Карточка заявки */
 .order-card {
     border-radius: 16px;
     transition: all 0.2s ease;
@@ -159,4 +158,3 @@ body {
 .order-card:hover .order-link {
     text-decoration: underline;
 }
-

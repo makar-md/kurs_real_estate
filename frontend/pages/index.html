@@ -13,35 +13,45 @@
     <link href="./css/header.css" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-lg py-3">
+    <header class="header-section">
+        <nav class="navbar navbar-expand-lg navbar-light">
             <div class="container">
-                <a class="navbar-brand fs-4 fw-semibold text-dark" href="/">VeyraMind</a>
+                <a class="navbar-brand logo-text" href="#">VeyraMind</a>
+
+                
                 <div class="d-none d-lg-flex align-items-center">
-                    <div class="d-flex align-items-center gap-1 rounded-pill bg-white border p-2">
-                        <a class="btn btn-light rounded-pill px-3" href="/">Главная</a>
-                        <a class="btn btn-light rounded-pill px-3" href="/catalog">Каталог</a>
-                        <a class="btn btn-light rounded-pill px-3" href="/about">О компании</a>
-                        <a class="btn btn-light rounded-pill px-3" href="/contacts">Контакты</a>
-                        <a class="btn btn-light rounded-pill px-3" href="/profile">Профиль</a>
-                        <a id="login" class="btn btn-dark rounded-pill px-4" href="/login">Войти</a>
+                    <div class="capsule-nav">
+                        <a class="capsule-link" href="/">Главная</a>
+                        <a class="capsule-link" href="/catalog">Каталог</a>
+                        <a class="capsule-link" href="/about">О компании</a>
+                        <a class="capsule-link" href="/contacts">Контакты</a>
+                        <a class="capsule-link" href="/profile">Профиль</a>
+                        <a id="login" class="capsule-link capsule-login" href="/login">Войти</a>
                     </div>
                 </div>
-                <div class="dropdown d-lg-none">
-                    <button class="btn btn-dark rounded-pill dropdown-toggle px-4" type="button" data-bs-toggle="dropdown" aria-expanded="false">Меню</button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="/">Главная</a></li>
-                        <li><a class="dropdown-item" href="/catalog">Каталог</a></li>
-                        <li><a class="dropdown-item" href="/about">О компании</a></li>
-                        <li><a class="dropdown-item" href="/contacts">Контакты</a></li>
-                        <li><a class="dropdown-item" href="/profile">Профиль</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item fw-semibold" href="/login">Войти</a></li>
-                    </ul>
+
+                
+                <div class="d-lg-none">
+                    <div class="dropdown">
+                        <button class="btn capsule-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Меню
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/">Главная</a></li>
+                            <li><a class="dropdown-item" href="/catalog">Каталог</a></li>
+                            <li><a class="dropdown-item" href="/about">О компании</a></li>
+                            <li><a class="dropdown-item" href="/contacts">Контакты</a></li>
+                            <li><a class="dropdown-item" href="/profile">Профиль</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item fw-bold" href="/login">Войти</a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </nav>
+    </header>
 
+    <main>
         <section class="container my-4 p-4 p-lg-5 bg-white rounded-4 shadow-sm overflow-hidden">
             <div class="row align-items-center g-4">
                 <div class="col-lg-6">
@@ -57,9 +67,7 @@
                 </div>
             </div>
         </section>
-    </header>
-
-    <main>
+        
         <section class="py-5 bg-white">
             <div class="container">
                 <h2 class="display-6 fw-normal lh-base mb-5">VeyraMind объединяет недвижимость и услуги на одной платформе.</h2>
