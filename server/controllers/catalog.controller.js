@@ -1,3 +1,5 @@
+import pool from "../utils/db.js"
+
 export async function getCatalog(req,res){
     const search = String(req.query.search || '').trim();
 

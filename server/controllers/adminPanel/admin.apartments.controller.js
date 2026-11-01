@@ -1,3 +1,5 @@
+import pool from "../../utils/db.js"
+
 export async function getRepairTypes(req,res){
     try {
         const r = await pool.query('SELECT id, name FROM repair_categories ORDER BY name');
@@ -134,9 +136,9 @@ export async function updateApartment(req,res){
         }
 
         await pool.query(
-            `UPDATE apartments SET address = $1, count_rooms = $2, square = $3, floor = $4, price = $5, repair_id = $6, description = $7 isrent=$9 WHERE id = $8`,
+            `UPDATE apartments SET address = $1, count_rooms = $2, square = $3, floor = $4, price = $5, repair_id = $6, description = $7, isrent=$8 WHERE id = $9`,
             [ address.trim(), Number(count_rooms), Number(square), Number(floor),
-                Number(price), repair_id ? Number(repair_id) : null, description?.trim() || null, id , isRent]
+                Number(price), repair_id ? Number(repair_id) : null, description?.trim() || null, isRent, id]
         );
 
         if (deletedImages.length) {

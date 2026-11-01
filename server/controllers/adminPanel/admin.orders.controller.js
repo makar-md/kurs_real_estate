@@ -1,3 +1,5 @@
+import pool from "../../utils/db.js"
+
 export async function getOrdersStats(req,res){
     try {
         const result = await pool.query(
@@ -106,7 +108,8 @@ export async function editOrderStatus(req,res){
         const dbStatuses = await pool.query(
             `SELECT name FROM order_statuses`
         )
-        const allowedStatuses = dbStatuses.rows;
+        // const allowedStatuses = dbStatuses.rows;
+        const allowedStatuses = dbStatuses.rows.map(row => row.name);
 
         if (!Number.isInteger(id) || id < 1) {
             return res.status(400).json({ message: 'Некорректный ID заявки' });

@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import pool from "../utils/db.js"
 import { deleteFile } from "../utils/deleteFile.js"
 

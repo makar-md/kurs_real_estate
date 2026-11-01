@@ -17,7 +17,6 @@ import auth from "./midlwear/auth.js"
 import isAdmin from "./midlwear/isAdmin.js"
 import upload from "./midlwear/uploadFiles.js"
 import swaggerFile from './swagger-output.json' with { type: 'json' }
-const SALT = 10         // шифроование
 
 
 const __filename = fileURLToPath(import.meta.url)
@@ -112,6 +111,12 @@ async function main(){
     app.get('/admin/orders/:id', auth, isAdmin, adminOrdersController.getCurrentOrder);
     app.patch('/admin/orders/:id/status', auth, isAdmin, adminOrdersController.editOrderStatus);
 
+    //========== Каталог ==========//
+    app.get('/apartment/getCatalog', catalogController.getCatalog);
+    app.get('/catalog/apartment/:id/public', catalogController.getCurrentApartment);
+    app.get("/similar/:count_rooms/:square/:floor/:repair/:id/:isrent", catalogController.getSimilarApartments)
+    app.post('/order/:id', auth, catalogController.createOrder)
+
     //========== Админка объявления ==========//
     app.get('/apartment/getStats', auth, isAdmin, adminApartmertsController.getApartmentsStats)
     app.get("/apartment/getRepair", auth, isAdmin, adminApartmertsController.getRepairTypes)
@@ -120,12 +125,6 @@ async function main(){
     app.delete('/admin/apartment/:id/delete', auth, isAdmin, adminApartmertsController.deleteApartment);
     app.get('/apartment/:id', auth, isAdmin, adminApartmertsController.getApartmentToUpdate);
     app.put( '/apartment/:id', auth, isAdmin, upload.array('images', 10), adminApartmertsController.updateApartment);
-
-    //========== Каталог ==========//
-    app.get('/apartment/getCatalog', catalogController.getCatalog);
-    app.get('/catalog/apartment/:id/public', catalogController.getCurrentApartment);
-    app.get("/similar/:count_rooms/:square/:floor/:repair/:id/:isrent", catalogController.getSimilarApartments)
-    app.post('/order/:id', auth, catalogController.createOrder)
 
     //========== 404 ==========//
     //после его ничегоне писать

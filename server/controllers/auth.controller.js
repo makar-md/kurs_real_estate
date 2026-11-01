@@ -1,3 +1,8 @@
+import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
+import pool from "../utils/db.js"
+const SALT = 10
+
 function validateEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }

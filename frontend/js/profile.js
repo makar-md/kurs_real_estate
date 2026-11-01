@@ -165,7 +165,7 @@ profile.addEventListener("submit", async (e) => {
         first_name: profile.first_name.value.trim(),
         sur_name: profile.sur_name.value.trim(),
         email: profile.email.value.trim(),
-        tel: profile.tel.value.trim(),
+        tel: "+7" + profile.tel.value.replace(/\D/g, "").replace(/^7/, ""),
         current_password: currentPassword,
         new_password: newPassword
     };

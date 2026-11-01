@@ -1,3 +1,5 @@
+import pool from "../../utils/db.js"
+
 export async function getUsersStat(req,res){
     try {
         const dataDb = await pool.query(
