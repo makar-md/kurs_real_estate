@@ -1,82 +1,28 @@
-.header-section {
-    background: linear-gradient(180deg, #e9ecef 0%, #f8f9fa 100%);
-    padding-bottom: 12px;
-}
-
-.navbar-brand.logo-text {
-    font-size: 1.5rem;
-    font-weight: 500;
-    color: #000;
-}
-
-.capsule-nav {
-    display: flex;
-    align-items: center;
-    background-color: rgba(26, 26, 26, 0.85); 
-    backdrop-filter: blur(10px);
-    border-radius: 50px;
-    padding: 0.4rem 0.6rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.capsule-link {
-    color: #e9ecef;
-    text-decoration: none;
-    font-size: 0.95rem;
-    font-weight: 500;
-    padding: 0.6rem 1.2rem;
-    border-radius: 40px;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-}
-
-.capsule-link:hover {
-    color: #fff;
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-.capsule-login {
-    background-color: #fff;
-    color: #1a1a1a;
-    font-weight: 600;
-    margin-left: 0.5rem;
-}
-
-.capsule-login:hover {
-    background-color: #e9ecef;
-    color: #1a1a1a;
-}
-
-.capsule-btn {
-    background-color: #1a1a1a;
-    color: #fff;
-    border-radius: 50px;
-    padding: 0.6rem 1.5rem;
-    font-size: 0.9rem;
-    border: none;
-    font-weight: 500;
-}
-
-.capsule-btn:hover, .capsule-btn:focus {
-    background-color: #333;
-    color: #fff;
-}
-
-.dropdown-menu {
-    border-radius: 12px;
-    border: 1px solid #e9ecef;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    padding: 0.5rem;
-    margin-top: 0.5rem;
-    min-width: 200px;
-}
-
-.dropdown-item {
-    border-radius: 8px;
-    padding: 0.6rem 1rem;
-    font-size: 0.95rem;
-}
-
-.dropdown-item:hover {
-    background-color: #f8f9fa;
-}
+.site-header{position:sticky;top:0;z-index:1030;border-bottom:1px solid transparent;transition:background .45s var(--ease),border-color .45s var(--ease),backdrop-filter .45s var(--ease)}
+.site-header.is-scrolled{background:rgba(247,245,241,.82);backdrop-filter:blur(18px) saturate(140%);border-bottom-color:var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:82px;transition:min-height .45s var(--ease)}
+.site-header.is-scrolled .header-inner{min-height:68px}
+.brand{display:inline-flex;align-items:center;gap:11px;font-weight:600;letter-spacing:-.01em}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);font-family:"Instrument Serif",Georgia,serif;font-size:18px;line-height:1}
+.brand-name{font-size:18px}
+.main-nav{display:flex;align-items:center;gap:32px}
+.main-nav a{position:relative;font-size:14px;font-weight:500;color:var(--ink-soft);transition:color .3s var(--ease)}
+.main-nav a::after{content:"";position:absolute;left:0;bottom:-6px;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
+.main-nav a:hover{color:var(--ink)}
+.main-nav a:hover::after{transform:scaleX(1);transform-origin:left}
+.header-actions{display:flex;align-items:center;gap:14px}
+.link-login{font-size:14px;font-weight:500;color:var(--ink-soft);transition:color .3s var(--ease)}
+.link-login:hover{color:var(--ink)}
+.btn-pill{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border-radius:999px;padding:11px 20px;font-size:13px;font-weight:600;transition:background .4s var(--ease),transform .4s var(--ease)}
+.btn-pill::after{content:"→";font-size:14px;transition:transform .4s var(--ease)}
+.btn-pill:hover{background:var(--green);transform:translateY(-1px)}
+.btn-pill:hover::after{transform:translateX(3px)}
+.nav-toggle{display:inline-flex;flex-direction:column;justify-content:center;gap:6px;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;cursor:pointer}
+.nav-toggle span{display:block;width:18px;height:1.5px;background:var(--ink);margin:0 auto;transition:transform .35s var(--ease)}
+.nav-toggle[aria-expanded="true"] span:first-child{transform:translateY(4px) rotate(45deg)}
+.nav-toggle[aria-expanded="true"] span:last-child{transform:translateY(-4px) rotate(-45deg)}
+.menu-panel{border:1px solid var(--line);border-radius:20px;padding:14px;background:rgba(247,245,241,.96);backdrop-filter:blur(20px);box-shadow:0 30px 60px -30px rgba(18,20,16,.4);min-width:230px}
+.menu-panel .dropdown-item{border-radius:12px;padding:11px 14px;font-size:15px;color:var(--ink)}
+.menu-panel .dropdown-item:hover{background:var(--paper-2)}
+.menu-panel .dropdown-divider{opacity:.15}
+@media (max-width:575.98px){.header-inner{min-height:70px}.brand-name{font-size:16px}}
