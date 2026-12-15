@@ -94,6 +94,7 @@ async function main(){
     app.get('/user/getData', auth, profileController.getProfileData)
     app.patch("/user/updateData", auth, profileController.updateProfileData)
     app.get('/user/orders', auth, profileController.getUserOrders)
+    app.patch('/user/orders/:id/cancel', auth, profileController.cancelUserOrder)
     app.get('/user/getAvatar', auth, profileController.GetAvatar);
     app.post('/user/uploadAvatar', auth, upload.single("avatar"), profileController.UploadAvatar);
     app.delete('/user/deleteAvatar', auth, profileController.DeleteAvatar);

@@ -203,6 +203,10 @@ async function loadUserOrders() {
 
     if (!container) return;
 
+    container.innerHTML = '';
+    emptyBlock.classList.add('d-none');
+    loader.classList.remove('d-none');
+
     try {
         const res = await fetch('/user/orders', {
             credentials: 'include'
@@ -233,6 +237,28 @@ async function loadUserOrders() {
     }
 }
 
+async function cancelOrder(orderId) {
+    if (!confirm('Отменить эту заявку?')) return;
+
+    try {
+        const res = await fetch(`/user/orders/${orderId}/cancel`, {
+            method: 'PATCH',
+            credentials: 'include'
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            throw new Error(result.message || 'Не удалось отменить заявку');
+        }
+
+        alert(result.message || 'Заявка отменена');
+        await loadUserOrders();
+    } catch (e) {
+        alert(e.message);
+    }
+}
+
 function createOrderCard(order) {
     const col = document.createElement('div');
     col.className = 'col-md-6 col-lg-4';
@@ -241,6 +267,7 @@ function createOrderCard(order) {
     const statusClass = getStatusClass(order.status_name);
 
     const description = order.description ? escapeHtml(order.description): 'Без комментария';
+    const canCancel = order.status_name === 'new' || order.status_name === 'Confirmed';
 
     col.innerHTML = `
         <div class="order-card card border-0 shadow-sm h-100" role="button" tabindex="0" data-id="${order.apartment_id}">
@@ -252,6 +279,11 @@ function createOrderCard(order) {
 
                 <p class="order-desc text-dark mb-4">${description}</p>
 
+                ${canCancel ? `
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 cancel-order-btn" data-order-id="${order.id}">Отменить заявку</button>
+                </div>` : ''}
+
                 <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
                     <span class="text-secondary small">${formattedDate}</span>
                     <span class="order-link small fw-semibold">К объявлению →</span>
@@ -260,6 +292,13 @@ function createOrderCard(order) {
         </div>
     `;
     const cardEl = col.querySelector('.order-card');
+    const cancelBtn = col.querySelector('.cancel-order-btn');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            cancelOrder(order.id);
+        });
+    }
     const goToApartment = () => {
         if (order.apartment_id) {
             window.location.href = `/apartment/view/${order.apartment_id}`;

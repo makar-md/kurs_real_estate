@@ -116,3 +116,47 @@ export async function getUserOrders(req,res){
         return res.status(500).json({message: error.message })
     }
 }
+
+export async function cancelUserOrder(req,res){
+    const userId = req.user.userId;
+    const orderId = Number(req.params.id);
+
+    if (!Number.isInteger(orderId) || orderId < 1) {
+        return res.status(400).json({ message: 'Некорректный ID заявки' });
+    }
+
+    try {
+        const orderResult = await pool.query(
+            `SELECT o.id, os.name AS status_name
+             FROM orders o
+             JOIN order_statuses os ON os.id = o.status_id
+             WHERE o.id = $1 AND o.user_id = $2`,
+            [orderId, userId]
+        );
+
+        if (!orderResult.rowCount) {
+            return res.status(404).json({ message: 'Заявка не найдена' });
+        }
+
+        const status = orderResult.rows[0].status_name;
+
+        if (status === 'Canceled') {
+            return res.status(400).json({ message: 'Заявка уже отменена' });
+        }
+
+        if (status === 'Completed') {
+            return res.status(400).json({ message: 'Нельзя отменить завершённую заявку' });
+        }
+
+        await pool.query(
+            `UPDATE orders
+             SET status_id = (SELECT id FROM order_statuses WHERE name = 'Canceled')
+             WHERE id = $1 AND user_id = $2`,
+            [orderId, userId]
+        );
+
+        return res.status(200).json({ message: 'Заявка отменена', status_name: 'Canceled' });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+}
