@@ -59,15 +59,15 @@ INSERT INTO public.repair_categories ("name")
 create table order_statuses(
 	id serial primary key,
 	name varchar(20)
-)
+);
 
 create table orders(
 	id serial primary key,
 	user_id int references users(id) on delete cascade on update cascade,
 	status_id int references order_statuses(id) on delete cascade on update cascade,
 	apartment_id int references apartments(id) on delete cascade on update cascade,
-	description text
-	created_at timestamp default now(),
-)
+	description text,
+	created_at timestamp default now()
+);
 
 insert into order_statuses (name) values ('new'), ('Confirmed'), ('Completed'), ('Canceled')

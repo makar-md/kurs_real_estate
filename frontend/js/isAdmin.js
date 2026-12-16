@@ -1,3 +1,4 @@
+// отвечает за показ ссылки «Админка» в меню для пользователей с ролью администратора
 // добавление ссылки на админ панель для роли администратор
 document.addEventListener("DOMContentLoaded", async () => {
     const desktopMenu = document.querySelector(".capsule-nav");     // меню в шапке на компьютере

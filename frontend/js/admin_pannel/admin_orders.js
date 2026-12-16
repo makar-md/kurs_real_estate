@@ -1,3 +1,4 @@
+// отвечает за заявки в админ-панели: список, фильтры, статистика, просмотр и смена статуса
 // ждём загрузку страницы
 document.addEventListener('DOMContentLoaded', () => {
     const tbody = document.getElementById('requests-table-body'); // тело таблицы заявок

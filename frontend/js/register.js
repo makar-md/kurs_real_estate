@@ -1,3 +1,4 @@
+// отвечает за регистрацию: маска телефона, проверка пароля и email, отправка формы на сервер
 const form = document.getElementById("registerForm");       // получаем форму регистрации
 const errorsBlock = document.getElementById("formError");   // блок для вывода ошибок
 const phoneInput = document.getElementById("tel");           // поле для телефона

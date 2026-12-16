@@ -1,4 +1,4 @@
-
+// отвечает за добавление фото в модальном окне: выбор файлов, превью, drag-and-drop и удаление
 const dropzone = document.getElementById('apartment_dropzone');   // зона загрузки фото
 const imageInput = document.getElementById('apartment_images');   // поле выбора файлов
 const imageGrid = document.getElementById('apartment_image_grid'); // сетка превью

@@ -1,6 +1,7 @@
+// отвечает за общее поведение админ-панели: боковое меню, затемнение и подсветку активного пункта
 const sidebar = document.getElementById("admin-sidebar");          // боковое меню админки
 const overlay = document.getElementById("admin-overlay");          // затемнённый фон при открытом меню
-const menuToggle = document.getElementById("admin-menu-toggle");    // кнопка открытия меню
+const menuToggle = document.getElementById("admin-menu-toggle");   // кнопка открытия меню
 
 // закрытие бокового меню
 function closeSidebar() {

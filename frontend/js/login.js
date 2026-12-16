@@ -1,3 +1,4 @@
+// отвечает за вход пользователя: проверяет email и отправляет форму авторизации на сервер
 const form = document.getElementById("loginForm");          // получаем форму данных
 const errorsBlock = document.getElementById("formError");   // блок для вывода ошибок
 

@@ -1,3 +1,4 @@
+// отвечает за отправку заявки на объявление из модального окна на странице квартиры
 // при отправке формы заявки
 document.getElementById('contactForm').addEventListener('submit', async(event)=>{
     event.preventDefault(); // отменяем стандартную отправку формы

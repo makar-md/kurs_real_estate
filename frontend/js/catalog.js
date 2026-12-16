@@ -1,3 +1,4 @@
+// отвечает за каталог объявлений: фильтры, загрузка списка ремонта, отрисовка карточек и сброс фильтров
 (() => {
     const grid = document.getElementById('catalog_grid');          // сетка с карточками объявлений
     const form = document.getElementById('filters_form');          // форма фильтров

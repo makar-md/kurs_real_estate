@@ -1,3 +1,4 @@
+// отвечает за кнопки «Войти/Выйти» в шапке и мобильном меню: проверка авторизации и выход
 // ждём загрузку страницы
 document.addEventListener("DOMContentLoaded", async () => {
     const buttons = document.querySelectorAll("#login, #mobile-login"); // кнопки входа в шапке и мобильном меню
