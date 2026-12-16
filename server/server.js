@@ -4,7 +4,6 @@ import cors from "cors"
 import dotenv from "dotenv"
 import express, { json } from 'express'
 import path, { dirname } from 'path'
-import swaggerUi from 'swagger-ui-express'
 import { fileURLToPath } from 'url'
 import * as adminApartmertsController from './controllers/adminPanel/admin.apartments.controller.js'
 import * as adminOrdersController from './controllers/adminPanel/admin.orders.controller.js'
@@ -16,7 +15,6 @@ import * as profileController from "./controllers/profile.controller.js"
 import auth from "./midlwear/auth.js"
 import isAdmin from "./midlwear/isAdmin.js"
 import upload from "./midlwear/uploadFiles.js"
-import swaggerFile from './swagger-output.json' with { type: 'json' }
 
 
 const __filename = fileURLToPath(import.meta.url)
@@ -27,7 +25,6 @@ const app = express()
 dotenv.config()
 
 app.use(json(), cookieParser())
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerFile));
 app.use(express.static(path.join(__dirname, '..', 'frontend')))
 app.use(cors({
         origin: 'http://localhost:3000',
@@ -136,7 +133,6 @@ async function main(){
     app.listen(process.env.SERVER_PORT || 3000, ()=>{
         console.log(`сервер запущен и готов к работе`)
         console.log(`server http://localhost:${process.env.SERVER_PORT || 3000}`)
-        console.log(`swagger http://localhost:${process.env.SERVER_PORT || 3000}/api-docs`)
     })
 }
 

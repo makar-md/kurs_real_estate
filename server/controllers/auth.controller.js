@@ -19,6 +19,9 @@ export async function registerNewUser(req,res){
             'SELECT * FROM users WHERE email = $1',
             [data.email]
         );
+        if (isExist.rowCount > 0){
+            return res.status(400).json({message: "пользователь с такими данными уже существует"})
+        }
         const role = await pool.query(
             'SELECT id FROM roles WHERE name = $1',
             ['user']
@@ -30,9 +33,7 @@ export async function registerNewUser(req,res){
             ['active']
         )
         const statusId = status.rows[0].id
-        if (isExist.rowCount > 0){
-            return res.status(400).json({message: "пользователь с такими данными уже существует"})
-        }
+        
         const hash = await bcrypt.hash(password, SALT);
         const resultServer = await pool.query(
                 `INSERT INTO users (email, tel, first_name, sur_name, hash_password,  role_id, status_id)
