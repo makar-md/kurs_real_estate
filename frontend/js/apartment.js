@@ -1,28 +1,35 @@
-let a;
+let a; // данные текущего объявления (нужны и в блоке похожих)
 
 (async () => {
-    const root = document.getElementById('apartment_view');
+    const root = document.getElementById('apartment_view'); // контейнер страницы объявления
     if (!root) return;
 
+    // берём id объявления из адреса страницы
     const id = Number(location.pathname.split('/').filter(Boolean).pop());
 
+    // экранируем спецсимволы для безопасной вставки в HTML
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;',
         '"': '&quot;', "'": '&#39;'
     })[c]);
 
+    // форматируем цену в рублях
     const money = n => n != null && n !== '' && Number.isFinite(Number(n))
         ? new Intl.NumberFormat('ru-RU').format(Number(n)) + ' ₽'
         : 'Цена не указана';
 
+    // загружаем и отрисовываем объявление
     async function load() {
         try {
+            // проверяем корректность id
             if (!Number.isSafeInteger(id) || id < 1) {
                 throw Error('Некорректный ID объявления');
             }
 
+            // запрашиваем объявление с сервера
             const res = await fetch(`/catalog/apartment/${id}/public`);
 
+            // если запрос неудачный пробрасываем понятную ошибку
             if (!res.ok) {
                 throw Error(res.status === 404
                     ? 'Объявление не найдено'
@@ -30,12 +37,14 @@ let a;
             }
 
             a = await res.json();
-            const images = (a.images || []).filter(i => i?.img);
-            let active = 0;
+            const images = (a.images || []).filter(i => i?.img); // только картинки с файлом
+            let active = 0; // индекс текущего фото в галерее
 
+            // строим путь к изображению объявления
             const imageUrl = img =>
                 `/uploadFiles/apartments/${encodeURIComponent(img)}`;
 
+            // рисуем страницу объявления
             root.innerHTML = `
                 <section class="apartment-heading">
                     <div class="apartment-heading-main">
@@ -158,15 +167,16 @@ let a;
                 </section>
             `;
 
-            document.title = `${a.address || 'Квартира'} | VeyraMind`;
+            document.title = `${a.address || 'Квартира'} | VeyraMind`; // меняем заголовок вкладки
 
-            const main = document.getElementById('gallery_main');
-            const thumbs = document.getElementById('gallery_thumbnails');
+            const main = document.getElementById('gallery_main');        // главное фото галереи
+            const thumbs = document.getElementById('gallery_thumbnails'); // миниатюры галереи
 
+            // показываем фото с нужным индексом
             function showImage(index) {
                 if (!images.length) return;
 
-                active = (index + images.length) % images.length;
+                active = (index + images.length) % images.length; // зацикливаем индекс
 
                 const image = document.getElementById('gallery_active');
                 if (image) {
@@ -174,38 +184,46 @@ let a;
                     image.alt = `${a.address || 'Квартира'}, фото ${active + 1}`;
                 }
 
+                // обновляем счётчик
                 const counter = document.getElementById('gallery_counter');
                 if (counter) counter.textContent = `${active + 1} / ${images.length}`;
 
+                // подсвечиваем активную миниатюру
                 thumbs?.querySelectorAll('.gallery-thumb').forEach((thumb, n) => {
                     const selected = n === active;
                     thumb.classList.toggle('active', selected);
                     thumb.setAttribute('aria-pressed', String(selected));
                 });
 
+                // прокручиваем к активной миниатюре
                 thumbs?.querySelector('.gallery-thumb.active')
                     ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
             }
 
+            // переключение фото по клику на миниатюру
             thumbs?.addEventListener('click', e => {
                 const thumb = e.target.closest('.gallery-thumb');
                 if (thumb) showImage(Number(thumb.dataset.index));
             });
 
+            // листаем назад по стрелке
             main?.querySelector('.gallery-prev')
                 ?.addEventListener('click', () => showImage(active - 1));
 
+            // и вперёд по стрелке
             main?.querySelector('.gallery-next')
                 ?.addEventListener('click', () => showImage(active + 1));
 
+            // листаем фото стрелками клавиатуры
             main?.addEventListener('keydown', e => {
                 if (e.key === 'ArrowLeft') showImage(active - 1);
                 if (e.key === 'ArrowRight') showImage(active + 1);
             });
 
-            loadRepairs();
-            loadSimilar();
+            loadRepairs(); // загружаем фильтр ремонта
+            loadSimilar(); // и похожие объявления
         } catch (e) {
+            // при ошибке показываем сообщение вместо страницы объявления
             console.error('Ошибка загрузки квартиры:', e);
             root.innerHTML = `
                 <div class="apartment-error">
@@ -220,12 +238,15 @@ let a;
     load();
 })();
 
-const similar = document.getElementById('similar');
+const similar = document.getElementById('similar'); // блок похожих объявлений
+// экранируем спецсимволы для безопасной вставки в HTML
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// форматируем цену в рублях
 const money = n => n != null && n !== '' && Number.isFinite(Number(n))
     ? new Intl.NumberFormat('ru-RU').format(Number(n)) + ' ₽'
     : 'Цена не указана';
 
+// загружаем список вариантов ремонта
 async function loadRepairs() {
     try {
         const r = await fetch('/apartment/getRepair');
@@ -239,20 +260,24 @@ async function loadRepairs() {
             o.textContent = item.name;
             sel.appendChild(o);
         });
-    } catch {}
+    } catch {} // при ошибке просто ничего не делаем
 }
 
+// загружаем и отрисовываем похожие объявления
 async function loadSimilar() {
     if (!similar || !a) return;
-    similar.innerHTML = '<div class="catalog-empty">Загрузка…</div>';
+    similar.innerHTML = '<div class="catalog-empty">Загрузка…</div>'; // показываем загрузку
     try {
+        // запрашиваем похожие квартиры по параметрам текущей
         const res = await fetch(`/similar/${a.count_rooms}/${a.square}/${a.floor}/${encodeURIComponent(a.repair ?? '')}/${a.id}/${a.isrent}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const list = await res.json();
+        // если похожих нет показываем заглушку
         if (!Array.isArray(list) || !list.length) {
             similar.innerHTML = '<div class="catalog-empty">Ничего не найдено.</div>';
             return;
         }
+        // рисуем карточки похожих объявлений
         similar.innerHTML = list.map(ap => `
             <article class="catalog-card">
                 <div class="catalog-card-image">
@@ -274,6 +299,7 @@ async function loadSimilar() {
             </article>
         `).join('');
     } catch (e) {
+        // при ошибке показываем её в блоке похожих
         similar.innerHTML = `<div class="catalog-empty text-danger">server ${esc(e.message)}</div>`;
     }
 }

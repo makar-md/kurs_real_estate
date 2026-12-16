@@ -1,12 +1,15 @@
 (() => {
-    const grid = document.getElementById('catalog_grid');
-    const form = document.getElementById('filters_form');
-    const count = document.getElementById('catalog_count');
-    const resetBtn = document.getElementById('reset_filters');
+    const grid = document.getElementById('catalog_grid');          // сетка с карточками объявлений
+    const form = document.getElementById('filters_form');          // форма фильтров
+    const count = document.getElementById('catalog_count');        // надпись с количеством найденных
+    const resetBtn = document.getElementById('reset_filters');     // кнопка сброса фильтров
 
+    // форматируем цену в рублях
     const money = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+    // экранируем спецсимволы для безопасной вставки в HTML
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+    // загружаем список вариантов ремонта для фильтра
     async function loadRepairs() {
         try {
             const r = await fetch('/apartment/getRepair');
@@ -18,9 +21,10 @@
                 o.textContent = item.name;
                 sel.appendChild(o);
             });
-        } catch {}
+        } catch {} // при ошибке просто оставляем фильтр пустым
     }
 
+    // собираем строку запроса из заполненных фильтров
     function buildQuery() {
         const fd = new FormData(form);
         const p = new URLSearchParams();
@@ -28,20 +32,24 @@
         return p.toString();
     }
 
+    // загружаем и отрисовываем каталог
     async function load() {
-        grid.innerHTML = '<div class="catalog-empty">Загрузка…</div>';
+        grid.innerHTML = '<div class="catalog-empty">Загрузка…</div>'; // показываем загрузку
         try {
+            // запрашиваем объявления с учётом фильтров
             const res = await fetch('/apartment/getCatalog?' + buildQuery());
             if (!res.ok) {
                 console.error('Ошибка каталога:', res.status);
                 throw new Error(res.message || `Ошибка HTTP ${res.status}`);
             }
             const list = await res.json();
-            count.textContent = `Найдено: ${list.length}`;
+            count.textContent = `Найдено: ${list.length}`; // обновляем количество
+            // если ничего не нашли показываем заглушку
             if (!list.length) {
                 grid.innerHTML = '<div class="catalog-empty">Ничего не найдено.</div>';
                 return;
             }
+            // рисуем карточки объявлений
             grid.innerHTML = list.map(a => `
                 <article class="catalog-card">
                     <div class="catalog-card-image">
@@ -65,14 +73,18 @@
                 </article>
             `).join('');
         } catch (e) {
+            // при ошибке показываем её вместо карточек
             grid.innerHTML = `<div class="catalog-empty text-danger">${esc(e.message)}</div>`;
         }
     }
 
+    // перезагружаем каталог при отправке фильтров
     form.addEventListener('submit', e => { e.preventDefault(); load(); });
+    // и при смене любого фильтра
     form.addEventListener('change', () => load());
+    // сбрасываем фильтры по кнопке
     resetBtn.addEventListener('click', () => { form.reset(); load(); });
 
-    loadRepairs();
-    load();
+    loadRepairs(); // загружаем ремонты
+    load();        // и сразу каталог
 })();

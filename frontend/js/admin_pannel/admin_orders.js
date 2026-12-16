@@ -1,12 +1,14 @@
+// ждём загрузку страницы
 document.addEventListener('DOMContentLoaded', () => {
-    const tbody = document.getElementById('requests-table-body');
-    const count = document.getElementById('requests-count');
+    const tbody = document.getElementById('requests-table-body'); // тело таблицы заявок
+    const count = document.getElementById('requests-count');      // надпись с количеством заявок
     const modal = bootstrap.Modal.getOrCreateInstance(
-        document.getElementById('request-modal')
+        document.getElementById('request-modal')                 // модальное окно заявки
     );
 
-    let selectedOrderId = null;
+    let selectedOrderId = null; // id выбранной заявки
 
+    // названия статусов
     const statuses = {
         new: 'Новая',
         Confirmed: 'Подтверждена',
@@ -14,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
         Canceled: 'Отменена'
     };
 
+    // классы цветов для статусов
     const statusClasses = {
         new: 'text-bg-primary',
         Confirmed: 'text-bg-warning',
@@ -21,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
         Canceled: 'text-bg-secondary'
     };
 
+    // экранируем спецсимволы для безопасной вставки в HTML
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;',
         '<': '&lt;',
@@ -29,19 +33,23 @@ document.addEventListener('DOMContentLoaded', () => {
         "'": '&#39;'
     })[char]);
 
+    // загружаем статистику по заявкам
     async function loadStats() {
         const res = await fetch('/admin/orders/stats', {
             credentials: 'include'
         });
 
         const data = await res.json();
+        // если запрос неудачный пробрасываем ошибку
         if (!res.ok) throw new Error(data.message || 'Ошибка загрузки статистики');
 
+        // выводим цифры в карточки
         document.getElementById('total-requests').textContent = data.total;
         document.getElementById('pending-requests').textContent = data.pending;
         document.getElementById('completed-requests').textContent = data.completed;
     }
 
+    // собираем строку запроса из фильтров
     function buildQuery() {
         const params = new URLSearchParams();
 
@@ -58,10 +66,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return params.toString();
     }
 
+    // загружаем и отрисовываем список заявок
     async function loadOrders() {
         tbody.innerHTML = `<tr><td colspan="6" class="admin-empty">Загрузка заявок...</td></tr>`;
 
         try {
+            // запрашиваем заявки с учётом фильтров
             const res = await fetch('/admin/orders?' + buildQuery(), {
                 credentials: 'include'
             });
@@ -69,12 +79,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!res.ok) {
                 throw new Error(orders.message || 'Не удалось загрузить заявки');
             }
+            // если заявок нет показываем заглушку
             if (!orders.length) {
                 tbody.innerHTML = `<tr><td colspan="6" class="admin-empty">Заявки не найдены</td></tr>`;
                 count.textContent = 'Найдено: 0';
                 return;
             }
 
+            // рисуем строки таблицы
             tbody.innerHTML = orders.map(order => `
                 <tr>
                     <td>${order.id}</td>
@@ -103,11 +115,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             count.textContent = `Найдено: ${orders.length}`;
         } catch (error) {
+            // при ошибке показываем её в таблице
             tbody.innerHTML = `<tr><td colspan="6" class="text-danger">${esc(error.message)}</td></tr>`;
             count.textContent = 'Ошибка загрузки';
         }
     }
 
+    // форматируем дату и время заявки
     function formatDate(value) {
         if (!value) return '—';
         return new Date(value).toLocaleString('ru-RU', {
@@ -119,8 +133,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // показываем подробности заявки в модальном окне
     async function showOrder(id) {
         try {
+            // запрашиваем заявку по id
             const res = await fetch(`/admin/orders/${id}`, {
                 credentials: 'include'
             });
@@ -129,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(order.message || 'Не удалось загрузить заявку');
             }
             selectedOrderId = order.id;
+            // заполняем тело модального окна
             document.getElementById('request-details').innerHTML = `
                 <div class="mb-3">
                     <div class="text-secondary small">Номер заявки</div>
@@ -175,17 +192,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
             modal.show();
         } catch (error) {
+            // при ошибке выводим её пользователю
             alert(error.message);
         }
     }
 
+    // открываем заявку по клику на кнопку «Подробнее»
     tbody.addEventListener('click', event => {
         const button = event.target.closest('[data-action="details"]');
         if (button) showOrder(button.dataset.id);
     });
 
+    // применяем фильтры
     document.getElementById('apply-request-filters').addEventListener('click', loadOrders);
 
+    // сбрасываем фильтры и перезагружаем список
     document.getElementById('reset-request-filters').addEventListener('click', () => {
         document.getElementById('request-user-filter').value = '';
         document.getElementById('request-date-from').value = '';
@@ -194,10 +215,12 @@ document.addEventListener('DOMContentLoaded', () => {
         loadOrders();
     });
 
+    // сохраняем новый статус заявки
     document.getElementById('save-request-status').addEventListener('click', async () => {
             if (!selectedOrderId) return;
             const status = document.getElementById('request-new-status').value;
             try {
+                // отправляем новый статус на сервер
                 const res = await fetch(`/admin/orders/${selectedOrderId}/status`, {
                     method: 'PATCH',
                     credentials: 'include',
@@ -211,11 +234,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(result.message || 'Не удалось изменить статус');
                 }
                 modal.hide();
-                await Promise.all([loadOrders(), loadStats()]);
+                await Promise.all([loadOrders(), loadStats()]); // обновляем список и статистику
             } catch (error) {
                 alert(error.message);
             }
         });
 
+    // загружаем заявки и статистику при открытии страницы
     Promise.all([loadOrders(), loadStats()]).catch(console.error);
 });
